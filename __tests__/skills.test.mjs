@@ -962,7 +962,7 @@ describe("the plugin supplies its lines and style", () => {
         build.indexOf("Then read each caller of that function") < build.indexOf("Commit each chunk with its test"),
       "after the tests prove a change, the build simplifies the whole function, then its callers, before the commit",
     );
-    assert.match(build, /keep each step, a command or a query, to as few jobs as possible, ideally one/);
+    assert.match(build, /keep each step, a command or a query, to one job/);
     assert.match(
       build,
       /When a change in the caller lets the function drop a check, a branch or a parameter, make the fix there instead/,
@@ -1270,11 +1270,8 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
     assert.match(tracker, /\*\*Buildable\*\* - labelled `ready`, with no assignee and every blocker closed\./);
   });
 
-  test("a session on Fable calls no advisor in /build or /plan, and classification runs on Haiku", () => {
-    assert.match(
-      build,
-      /On a session running on Fable, never call `advisor`: where a step calls it and a clean context adds value, start a general-purpose agent briefed for that task instead/,
-    );
+  test("a plan session on Fable calls no advisor, and classification runs on Haiku", () => {
+    assert.doesNotMatch(build, /On a session running on Fable/);
     assert.match(
       read("templates/skills/plan/SKILL.md"),
       /On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call/,

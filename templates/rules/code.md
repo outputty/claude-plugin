@@ -20,6 +20,7 @@ What code looks like, in any language. The rule file of a language adds to these
 - Validate input once, at the public API. Raise with context where a lookup cannot succeed.
 - Write a helper from its arguments alone; put behaviour across several functions in a class.
 - Return early with guard clauses. Keep one concept per file, imports at the top.
+- A check tests one condition: never join conditions with `&&` or `||`, and never nest a ternary. Write one guard clause per condition, each with a comment above it that says why that condition produces its result.
 - Build each part as a package: one purpose, an interface its callers depend on.
 - Don't add a defensive check, fallback or catch without a recovery path. Don't remove security, accessibility or error handling that propagates.
 - Don't write `else` after a `return` or a raise, or nest past two levels.
@@ -29,7 +30,7 @@ What code looks like, in any language. The rule file of a language adds to these
 - Take a term from the **Language** section of the repo's `CLAUDE.md` wherever one fits, and keep one word per concept across code, docs and tickets.
 - Name a thing by why it exists and what it does, in the trade's term, else the domain's word.
 - Use whole, sayable words; a single letter names only a short loop's item.
-- Name a class by a noun, a raw value by a constant, a function by a verb phrase, and an orchestrator `orchestrate<Action>`, such as `orchestrateRefund`.
+- Name a class by a noun, a raw value by a constant, a function by a verb phrase, and a new orchestrator `orchestrate<Action>`, such as `orchestrateRefund`; a function you change keeps its name.
 - Keep `get`, `is` and `has` for calls that change nothing.
 - Don't abbreviate, number, prefix or add noise words.
 

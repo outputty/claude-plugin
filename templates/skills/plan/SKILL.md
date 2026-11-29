@@ -19,7 +19,7 @@ Copy this checklist into your first reply and tick each item as it lands:
   - `/plan prototype/<name>`: read the branch's diff against `main`, its tests and its stubs, listed per the `tracker` skill. The tests are the requirements the user saw working; each stub is a decision for the interview.
 - [ ] 2. Map the idea as a tree of decisions, each branching into the decisions that depend on it, and open every round with it in the shape of [references/decision-tree.md](references/decision-tree.md).
   - Run the **XY check** first; its branches are the tree's first decision.
-- [ ] 3. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, after listing them in the reply in the shape of [references/question.md](references/question.md).
+- [ ] 3. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, whatever their topic (a planning round departs from the style's one topic per round), after listing them in the reply in the shape of [references/question.md](references/question.md).
   - Write the questions and answers, each spike's result, the pick and the ticket draft to the scratch file at the end of every round.
 - [ ] 4. Stop asking when every branch is visited and nothing is silently assumed.
 - [ ] 5. Read the place in hand and list what a fix there changes: the code that moves, the tests that change, any new seam or type, and what breaks for a caller.

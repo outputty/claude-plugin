@@ -116,7 +116,7 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 - Ideas and distractions that come up while it builds, mine or its own, are held until its PR is open; then each becomes a `needs-planning` ticket with its own plan session. A correction I make that matches one of those sessions goes to it as extra context; nothing else does.
 - A ticket labelled `stack` gets one PR per layer instead.
 - Where I allowed merging, each ticket's PR merges into the feature branch as soon as its review is clean, before the next ticket starts; a ticket never branches from another ticket's open PR, and PRs of different tickets never stack. A ticket can be as large as it needs, with as many layers, as long as its commits stay small and its checks pass.
-- The advisor reinforces what exists and never enables a new pattern. A ticket agent makes no `advisor` call on a Fable session. Where a clean context helps, it starts an agent briefed for the task.
+- The advisor reinforces what exists and never enables a new pattern. Where a clean context helps, it starts an agent briefed for the task.
 
 ### The agents tab
 
