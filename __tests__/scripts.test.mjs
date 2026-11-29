@@ -196,6 +196,32 @@ describe("the build scripts read state and do only what is missing", () => {
     assert.match(layer, /"issue", "close"|"issue",\s*"close"/);
   });
 
+  test("the feed records each milestone, shared by every worktree, and shows them oldest first", () => {
+    const { dir } = tempRepo();
+    const feed = (...args) => node(join(BUILD, "feed.mjs"), args, { cwd: dir });
+    assert.match(feed("add", "7", "started", "claimed"), /#7 started: claimed/);
+    feed("add", "7", "review returned", "3 things to change in 2 files");
+    feed("add", "9", "started");
+    assert.throws(() => feed("add", "7", "napping"), /unknown event napping/);
+    const lines = feed("show", "7").trim().split("\n");
+    assert.equal(lines.length, 2);
+    assert.match(lines[1], /#7 review returned: 3 things to change in 2 files$/);
+    assert.equal(feed("show", "--last", "1").trim().split("\n").length, 1);
+  });
+
+  test("the ledger keeps one line per ticket, in ticket order, and rewrites its section of a PR body", async () => {
+    const ledger = await load(join(BUILD, "lib/ledger.mjs"));
+    let text = ledger.upsertLine("", 9, "second");
+    text = ledger.upsertLine(text, 3, "first");
+    text = ledger.upsertLine(text, 9, "second, revised");
+    assert.equal(text, "- #3 first\n- #9 second, revised\n");
+    assert.equal(ledger.replaceSection("Body\n", "Built", text), "Body\n\n## Built\n\n" + text);
+    assert.equal(
+      ledger.replaceSection("Body\n\n## Built\n\nold\n\n## Next\n\nx\n", "Built", text),
+      "Body\n\n## Built\n\n" + text + "\n## Next\n\nx\n",
+    );
+  });
+
   test("cleanup removes a review's worktree and folders, and a rerun finds nothing", () => {
     const { dir, git } = tempRepo();
     mkdirSync(join(dir, "tmp/review-7-evidence"), { recursive: true });

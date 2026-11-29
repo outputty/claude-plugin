@@ -8,6 +8,8 @@ argument-hint: "<number> [<number>...]"
 
 `<n>` is the ticket number from `$ARGUMENTS` or the active goal. Build in the worktree this session launched in. Every ticket, board and PR command is in the `tracker` skill.
 
+Two roles read this skill. The build session is the **coordinator**: it validates, delegates, merges, closes and keeps the ledger, per The coordinator. A **ticket agent**, the `outputty:ticket` subagent the coordinator starts, follows the Steps for one ticket, or for one layer of a `stack` ticket.
+
 A ticket lands as one PR, with every layer's commits pushed onto it. Only a ticket labelled `stack` lands as one PR per layer; the user sets that label at planning.
 
 ## Steps
@@ -74,10 +76,10 @@ Copy this checklist into your first reply and tick each item as it lands:
   - Go on only when every case passes and the `tracker` skill's stub list prints nothing.
 - [ ] 17. Republish the artifact with the docs section.
 - [ ] 18. Report in the shape of [references/report.md](references/report.md), and offer `/outputty:dream` in one line, naming the workflow change that would have prevented the complexity found in step 12.
-- [ ] 19. Start a Haiku agent briefed to read the whole PR diff and report three lines: a public API change, possibly breaking functionality, a major refactor. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`; with no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that line as its prompt. Merge the PR into its feature branch with `layer.mjs merge <pr> [--stack]`, which also closes the ticket, only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy; otherwise leave the PR open and build the next ticket. A `stack` ticket sends one `READY` for its top PR and merges the stack from it.
+- [ ] 19. Start a Haiku agent briefed to read the whole PR diff and report three lines: a public API change, possibly breaking functionality, a major refactor. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`; with no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that line as its prompt. Merge the PR into its feature branch with `layer.mjs merge <pr> [--stack]`, which also closes the ticket, only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy; otherwise leave the PR open and build the next ticket. A `stack` ticket sends one `READY` for its top PR and merges the stack from it. A ticket agent stops after the classifier and returns its three lines with the PR; the coordinator sends `READY`, merges and files the follow-ups.
   - Then file every idea and distraction in the list as a `needs-planning` ticket per the `tracker` skill, start one plan session for each per the `herdr` skill's Plan case with the ticket's Why and What, say each in one line, and follow none of them.
   - A `GO-AHEAD <branch>` from `<orchestrator>`, or in the prompt, covers every PR into that branch until `STOP <branch>` arrives.
-- [ ] 20. After the ticket is closed, remove the review's leftovers with `cleanup.mjs <pr>`, then send `herdr agent prompt <builder> "/compact drop the work of ticket <n>"`, where `<builder>` is your own name, found in `herdr agent list` by `$HERDR_PANE_ID`, and end the turn; the next ticket of a loop starts after the compaction. Never compact between the PRs of a stack.
+- [ ] 20. After the ticket is closed, remove the review's leftovers with `cleanup.mjs <pr>`. A ticket agent returns here; its context ends with it. The coordinator keeps its own context small by holding only the feed and the ledger, and compacts with `/compact drop the work of ticket <n>` when it grows.
 
 ### Under a /goal
 
@@ -85,9 +87,16 @@ Copy this checklist into your first reply and tick each item as it lands:
 - After two stop-hook turns with no new input, say once what you wait on, then end each turn with no text.
 - When the goal text has no branch that lets a turn end on an open question, say so in the first reply and give the goal line from the `tracker` skill to set instead.
 
-### The loop
+### The coordinator
 
-A goal that names no ticket builds every buildable ticket: the `tracker` skill lists them, the build takes the first, and lists again after its PR is open or merged, until none is buildable. Each ticket follows the whole checklist on its own PR.
+The build session writes no code. For each buildable ticket, in the order the `tracker` skill lists them, until none is buildable:
+
+1. **Validate** it. Start two read-only subagents on Sonnet at once, one per source, briefed by [references/validate-brief.md](references/validate-brief.md): the queue (the other open tickets) and the feature branch as it stands. Each returns `ok`, `outdated`, `done` or `duplicate`, with a quoted line.
+2. On anything but `ok`, send the ticket back with `tickets.mjs send-back <n> --why … --what …` and the `herdr` skill's Plan case, say so in one line, and take the next buildable ticket. With none left, wait for the plan session's `ANSWER` or its filed ticket, and list again.
+3. On `ok`, start the `outputty:ticket` agent in the background, named `ticket-<n>`, with the prompt `ticket <n>, base <base>, feature <branch>`; a `stack` ticket gets one agent per layer, `, layer <k>`, and the coordinator holds the stack's state. Run `feed.mjs tail` under the `Monitor` tool and say each line it prints in one line.
+4. When the agent returns, merge per step 19, send `READY`, add the ledger line with `ledger.mjs add <n> "<what it delivered, one line>" --feature <branch>`, and list again.
+
+**Questions about the ticket being built** are answered by the coordinator, from the ticket, its plan comment, `feed.mjs show <n>`, the feature branch and `git diff --stat`, in this shape: **Context** (the ticket in two lines), **Now** (what exists, with `file:line`), **End state** (the Implementation criteria's end state), and **Example** (a before and after of at most eight lines that shows the problem and nothing more). The user steers with `SendMessage` to `ticket-<n>`; when the running agent does not take it, `TaskStop` it and send the message again, which resumes it with its context.
 
 ### Several tickets
 
@@ -107,7 +116,8 @@ A question for the user - a stop condition, a ruling the ticket lacks, a review 
 
 ## Do
 
-- Run the build's exact steps with its scripts, never by hand, as `node ~/.claude/skills/outputty-build/<script>`: `references/layer.mjs`, `references/checks.mjs`, `references/drift.mjs` and `references/cleanup.mjs`, which share `references/lib/shell.mjs`, `references/lib/chain.mjs`, `references/lib/closing.mjs`, `references/lib/errors.mjs`, `references/lib/ticket-body.mjs` and `references/lib/review-leftovers.mjs`. The ticket and board commands are the `tracker` skill's scripts.
+- Record each milestone with `feed.mjs add <n> <event> "<one line>"`: `started`, `plan posted`, `layer pushed`, `review started`, `review returned`, `recheck`, `docs`, `master review`, `criteria` and `ready`.
+- Run the build's exact steps with its scripts, never by hand, as `node ~/.claude/skills/outputty-build/<script>`: `references/layer.mjs`, `references/checks.mjs`, `references/drift.mjs`, `references/cleanup.mjs`, `references/feed.mjs` and `references/ledger.mjs`, which share `references/lib/feed.mjs`, `references/lib/ledger.mjs`, `references/lib/shell.mjs`, `references/lib/chain.mjs`, `references/lib/closing.mjs`, `references/lib/errors.mjs`, `references/lib/ticket-body.mjs` and `references/lib/review-leftovers.mjs`. The ticket and board commands are the `tracker` skill's scripts.
 - Write code per `~/.claude/rules/outputty-code.md` and per the rule file of the code's language. Code the ticket touches is brought to them; code beyond that is listed as a follow-up ticket.
 - Keep the code rules: their structure is never the complexity that step 12 removes.
 - On a session running on Fable, never call `advisor`: where a step calls it and a clean context adds value, start a general-purpose agent briefed for that task instead.
@@ -126,12 +136,12 @@ A question for the user - a stop condition, a ruling the ticket lacks, a review 
 - Don't ask the user about the organization of the work: which ticket comes first, whether a ticket is too large, or whether to split, close or reorder it. Decide, and say so on the ticket.
 - Don't ask the user a question that a following ticket's body answers.
 - Don't start a plan session without its reason: the ticket comment and the Why and What of the prompt come first.
-- Don't wait for, read or follow a plan session after it starts: list the open tickets after your next PR, and take what is buildable.
+- Don't wait for, read or follow a plan session after it starts, except when no ticket is buildable: then wait as The coordinator says.
 - Don't merge into `main`: only the user, or the orchestrator on the user's "merge everything", merges a feature branch.
 - Don't ask `advisor` for a way to enable a new pattern, an experiment or an unplanned design.
 - Don't invent a pointer, and don't edit the ticket, the plan comment or the pushed history once the review has posted, except to split the commits a `stop` verdict named.
 - Don't resolve, close or reopen a review thread: only the review's recheck does.
-- Don't start a subagent or fork to implement a layer, however many files it touches or however long the context: the build session makes every edit itself. A fork is for the trial of step 9 only. The only subagents a build starts are the review subagent, its rechecks and the merge classifier of step 19.
+- Don't start a subagent or fork to implement a layer from inside a ticket agent: it makes every edit itself, however many files or however long the context. A fork is for the trial of step 9 only. A ticket agent starts the review subagent, its rechecks and the merge classifier of step 19; the coordinator starts the ticket agent and the validation subagents.
 - Don't run another review skill, agent or tab beside the `review` skill, except the merge classifier of step 19 and a review the goal adds: an independent validator runs once per ticket against its Implementation criteria, and again only when a criterion failed.
 
 ## Glossary
@@ -146,6 +156,10 @@ A question for the user - a stop condition, a ruling the ticket lacks, a review 
 - **`advisor`** - the stronger reviewer model a session can consult.
 - **Build-story artifact** - the page a build session publishes about what it built.
 - **Observable** - the measurement that decides between two shapes, such as run time.
+- **Coordinator** - the build session: it validates each ticket, starts a ticket agent, merges, closes, keeps the ledger and answers the user's questions about the ticket being built.
+- **Ticket agent** - the `outputty:ticket` subagent that follows the Steps for one ticket, or one layer of a `stack` ticket.
+- **Feed** - the one-line milestones of a build, kept by `feed.mjs`.
+- **Ledger** - one line per built ticket in the body of the feature branch's PR, kept by `ledger.mjs`.
 - **Question session** - a background plan session that asks the user one question and answers the builder with `ANSWER <k>`; it files no ticket.
 - **Stop-hook turn** - a turn the `/goal` hook gives back because its condition does not hold yet.
 - **Not-built-yet doc** - the doc the project's `CLAUDE.md` names for what is open.

@@ -401,10 +401,7 @@ describe("no prescribed layout", () => {
     assert.match(build, /Send a ticket back, cut or halted with `tickets\.mjs send-back <n>/);
     assert.match(read("templates/skills/plan/SKILL.md"), /headed `needs-planning:`, holds the \*\*Why\*\*/);
     assert.match(herdr, /The script refuses a ticket with no Why and What/);
-    assert.match(
-      build,
-      /The only subagents a build starts are the review subagent, its rechecks and the merge classifier/,
-    );
+    assert.match(build, /A ticket agent starts the review subagent, its rechecks and the merge classifier of step 19/);
     assert.match(build, /Don't invent a pointer, and don't edit the ticket, the plan comment or the pushed history/);
     assert.doesNotMatch(build, /ANSWER <q>|<reviewer>/);
   });
@@ -602,6 +599,24 @@ describe("a departure from a global rule is recorded in the repo, and is not a c
     );
     const audit = readFileSync(join(ROOT, "templates/skills/audit/SKILL.md"), "utf8");
     assert.match(audit, /Don't report as a finding a departure the repo's `CLAUDE.md` records against a rule line/);
+  });
+});
+
+describe("the build session is a coordinator, and a ticket agent builds", () => {
+  test("it validates each ticket, delegates, keeps a feed and a ledger, and answers questions about the ticket in hand", () => {
+    const build = readFileSync(join(ROOT, "templates/skills/build/SKILL.md"), "utf8");
+    assert.match(build, /The build session writes no code/);
+    assert.match(build, /\*\*Validate\*\* it\. Start two read-only subagents on Sonnet at once/);
+    assert.match(build, /start the `outputty:ticket` agent in the background, named `ticket-<n>`/);
+    assert.match(build, /Run `feed\.mjs tail` under the `Monitor` tool/);
+    assert.match(build, /`TaskStop` it and send the message again, which resumes it with its context/);
+    assert.match(build, /\*\*Context\*\* \(the ticket in two lines\), \*\*Now\*\*.*\*\*End state\*\*.*\*\*Example\*\*/);
+    assert.match(build, /Don't start a subagent or fork to implement a layer from inside a ticket agent/);
+    assert.doesNotMatch(build, /Never compact between the PRs of a stack/);
+    const agent = readFileSync(join(ROOT, "agents/ticket.md"), "utf8");
+    assert.match(agent, /^model: sonnet$/m);
+    assert.match(agent, /^skills:\n  - outputty-build$/m);
+    assert.ok(existsSync(join(ROOT, "templates/skills/build/references/validate-brief.md")));
   });
 });
 
