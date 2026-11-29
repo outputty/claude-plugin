@@ -605,6 +605,16 @@ describe("a departure from a global rule is recorded in the repo, and is not a c
   });
 });
 
+describe("a read-only subagent names its model", () => {
+  test("the style's briefs say a read-only subagent runs on sonnet or haiku and a fork inherits unless named", () => {
+    const style = readFileSync(join(ROOT, "output-styles/outputty.md"), "utf8");
+    assert.match(
+      style,
+      /Run a read-only subagent with an explicit model, `sonnet` or `haiku`; a fork inherits its parent's model unless one is named/,
+    );
+  });
+});
+
 describe("a conflict is reported only from whole quotes the session opened", () => {
   test("the style's briefs ask for whole-sentence quotes and a winning source, and the session opens every quote", () => {
     const style = readFileSync(join(ROOT, "output-styles/outputty.md"), "utf8");
