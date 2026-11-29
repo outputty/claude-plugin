@@ -134,7 +134,7 @@ One tab per workspace shows the orchestrator on the left and the builders stacke
 - The first session in a repo's own checkout, with no orchestrator of that repo in `herdr agent list`, renames itself `<repo>-orchestrator`. It starts plan and build sessions, hears each build's `READY`, tells me, and merges the feature branch into `main` when I say.
 - A builder that finds no `orchestrator` starts one before it sends `READY`.
 - A builder and its ticket agents never ask me in their own context. A question, from a stop condition or a review thread that needs my decision, goes to a background question session in its own tab, which asks me, files no ticket and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
-- Every builder starts with `--permission-mode bypassPermissions` and `--effort medium`; a plan or question session starts without the permission flag.
+- Every builder starts with `--permission-mode bypassPermissions` and `--effort medium`; a plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` turns plan mode on.
 
 ### Reviewing
 

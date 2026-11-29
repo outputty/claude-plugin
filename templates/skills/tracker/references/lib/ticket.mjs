@@ -23,5 +23,13 @@ export function sendBackComment(why, what) {
 /** The prompt a plan session starts with for a ticket sent back. */
 export function planPrompt(ticket, why, what) {
   const sentence = (text) => text.replace(/\s+/g, " ").trim().replace(/\.$/, "");
-  return "/plan " + ticket + " Why: " + sentence(why) + ". What: " + sentence(what) + ".";
+  return (
+    "Run the outputty-plan skill with the Skill tool and these arguments: " +
+    ticket +
+    " Why: " +
+    sentence(why) +
+    ". What: " +
+    sentence(what) +
+    ". Stay in auto mode: no plan mode, no ExitPlanMode."
+  );
 }

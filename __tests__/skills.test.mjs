@@ -1321,9 +1321,12 @@ describe("herdr opens research and loop sessions, in bypass-permissions mode, wi
     assert.doesNotMatch(herdr, /stop after \d+ turns/);
   });
 
-  test("a plan or question session starts without the bypass flag, and a question session answers its builder", () => {
+  test("a plan or question session starts in auto mode and names the plan skill, and a question session answers its builder", () => {
     const herdr = read("skills/herdr/SKILL.md");
-    assert.match(herdr, /A plan or question session starts without `--permission-mode bypassPermissions`/);
+    assert.match(
+      herdr,
+      /A plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill/,
+    );
     assert.match(herdr, /\*\*Question\*\*, for one question of a builder: `question --builder <name> --k <k> --text/);
     const plan = read("templates/skills/plan/SKILL.md");
     assert.match(plan, /send the builder the summary without being asked/);
