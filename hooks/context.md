@@ -24,5 +24,5 @@ CLAUDE.md wins where it disagrees with a line here.
 - A test fails with its fix reverted; for a redirect or overwrite, also assert the old path went unused.
 - Trace each deleted or renamed test to its new home, and name the removal in the commit.
 - Run a spike only when the user asks for one: write one test case that proves or disproves the assumption, run it, and stop there. Never commit a spike; its answer moves into a real test.
-- Run only the test files the change affects, never a script that runs them all. Run a performance test only when the change may cost performance, such as a new computation.
-- Run a test, lint, typecheck or gate command with its output to a file, never piped, and read its summary in the same call: `<command> > <log> 2>&1; grep -nE 'FAIL|error' <log>`. Run a long one in the background and wait for its completion notice; never poll it.
+- Run only the test files the change affects, and the full suite only when the change is overarching, such as a shared type, a config, a build step or a rename across packages. Run a performance test only when the change may cost performance, such as a new computation.
+- Run a test, lint, typecheck or gate command as the only command of its call, with its output to a file and nothing piped or chained after it: `<command> > <log> 2>&1`. Read the log in the next call. Run a long one in the background and wait for its completion notice; never poll it.

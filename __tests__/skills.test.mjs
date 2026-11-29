@@ -271,7 +271,7 @@ describe("no prescribed layout", () => {
   test("the review is a skill run by a review subagent with a script pre-flight, and the builder commits small and handles a block through the advisor and the orchestrator", () => {
     const read = (path) => readFileSync(join(ROOT, path), "utf8");
     const review = read("templates/skills/review/SKILL.md");
-    assert.match(review, /The build starts the `outputty:review` subagent with the Agent tool/);
+    assert.match(review, /The ticket agent starts the `outputty:review` subagent with the Agent tool/);
     assert.match(review, /Run the master review once per ticket, after its last PR and its docs layer/);
     assert.ok(existsSync(join(ROOT, "templates/skills/review/references/master-brief.md")));
     assert.match(buildSkillText(), /Then run the master review of the whole ticket, once/);
@@ -719,7 +719,7 @@ describe("prototype hands a published branch to plan and build", () => {
     for (const path of ["templates/skills/ticket/SKILL.md", "templates/skills/prototype/SKILL.md"]) {
       assert.match(
         read(path),
-        /offer a trial\. On the user's yes, run one trial fork per [a-z]+, each judged on that observable/,
+        /(offer a trial\. On the user's yes|when a command measures it), run one trial fork per [a-z]+, each judged on that observable/,
         path,
       );
       assert.doesNotMatch(read(path), /trial fork per [a-z]+ in parallel/, path);
@@ -742,7 +742,7 @@ describe("prototype hands a published branch to plan and build", () => {
     );
     assert.match(build, /checks\.mjs --base <base>/);
     const hook = read("hooks/context.md");
-    assert.match(hook, /read its summary in the same call/);
+    assert.match(hook, /Read the log in the next call/);
     assert.doesNotMatch(hook, /read the file in a separate call/);
     assert.match(read("output-styles/outputty.md"), /at most one that runs tests, builds or edits/);
   });
@@ -763,7 +763,10 @@ describe("spikes and test runs stay small", () => {
   test("the standing lines run a spike only on the user's ask, as one test case, and a test run only over what the change affects", () => {
     const text = readFileSync(join(ROOT, "hooks/context.md"), "utf8");
     assert.match(text, /Run a spike only when the user asks for one: write one test case/);
-    assert.match(text, /Run only the test files the change affects, never a script that runs them all/);
+    assert.match(
+      text,
+      /Run only the test files the change affects, and the full suite only when the change is overarching/,
+    );
     assert.doesNotMatch(text, /Run a spike as a fork/);
   });
 
