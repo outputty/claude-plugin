@@ -581,7 +581,7 @@ describe("no prescribed layout", () => {
 describe("a plan decides the organization of the work itself", () => {
   test("it asks nothing about size, order, stack, gating, priority or closing a ticket", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
-    assert.match(plan, /Decide the ticket's \*\*Gating\*\* line .* yourself, and write both\. Ask nothing/);
+    assert.match(plan, /Decide the ticket's \*\*Gating\*\* line .* yourself, and write it\. Ask nothing/);
     assert.match(plan, /Give the ticket the `stack` label only when the user said the build stacks\. Ask nothing/);
     assert.match(plan, /decide yourself whether it is filed as one ticket or several/);
     const style = readFileSync(join(ROOT, "output-styles/outputty.md"), "utf8");
@@ -877,7 +877,7 @@ describe("the plugin supplies its lines and style", () => {
     }
     const plan = read("templates/skills/plan/SKILL.md");
     assert.match(plan, /Name no file, symbol or seam; the build finds them\./);
-    assert.doesNotMatch(plan, /production-grade|\*\*Grade\*\*|\*\*Where\*\*/);
+    assert.doesNotMatch(plan, /production-grade|\*\*Grade\*\*|\*\*Where\*\*|Review effort/);
     const build = buildSkillText();
     assert.match(build, /Find the \*\*Sibling\*\* and the seam, and read them\./);
     assert.doesNotMatch(build, /\*\*Grade\*\*|\*\*Where\*\*|Build the seam that the ticket/);
