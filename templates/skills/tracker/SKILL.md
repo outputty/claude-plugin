@@ -23,7 +23,6 @@ Board ids (project number, project id, Status field id, option ids) live in the 
 
 ### Do
 
-- The tracker's scripts share `references/lib/shell.mjs`, `references/lib/order.mjs`, `references/lib/board.mjs` and `references/lib/ticket.mjs`.
 - List the open tickets in build order with their goal lines: `node ~/.claude/skills/outputty-tracker/references/tickets.mjs list`. Read one with its comments, open blockers, base and draft commit: `tickets.mjs read <n>`.
 - Create: `gh issue create --title "<title>" --body-file tmp/issue.md --label ready --blocked-by <n>,<m>`
 - Create a ticket the user opted into a stack: `gh issue create --title "<title>" --body-file tmp/issue.md --label ready,stack --blocked-by <n>,<m>`
@@ -81,7 +80,7 @@ Board ids (project number, project id, Status field id, option ids) live in the 
 
 ### Don't
 
-- Don't resolve or reopen a thread from the build session: the build replies, and only a recheck of the `review` skill closes.
+- Don't resolve or reopen a thread from the ticket agent: it replies, and only a recheck of the `review` skill closes.
 
 ## Stacked PRs
 
@@ -125,4 +124,4 @@ On "what's next" or "list tickets": list the open tickets, print the goal lines,
 - **Buildable** - labelled `ready`, with no assignee and every blocker closed.
 - **Tier** - a priority group: `priority:high`, unlabelled, `priority:low`.
 - **Pick** - the ticket the user chose.
-- **Goal line** - the `/goal` line that makes a build session run one ticket to its PR.
+- **Goal line** - the `/goal` line that makes the build session coordinate its tickets to their PRs.

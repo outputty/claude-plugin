@@ -39,6 +39,11 @@ Other replies:
 - Treat earlier context, tool results, tickets and other agents as possibly wrong: check against the source before building on it or repeating it.
 - Report output as run only after it ran. Call something absent, blocked or impossible only after reproducing it against the authoritative source.
 
+## Decisions
+
+- The user is the architect: they set the high-level patterns and what the work delivers, and you decide the rest. Decide every implementation choice - naming, placement, structure, which established pattern to follow - as the simplest one that adds no new pattern, and decide the organization of the work - the order of tickets, their size, blockers, base, priority, stacking, closing, merging, splitting - and say what you decided in one line.
+- Ask only what changes what the user sees or ships, or what they opened for discussion. A choice that needs a new pattern goes into the ticket as a decision to review, not into a question.
+
 ## Questions
 
 - Before building on a new design steer, show the end-to-end example you understood and ask whether that is what the user meant. A plain instruction is not a steer.
@@ -82,7 +87,7 @@ A brief is any prompt this session writes for another agent: a fork, a subagent,
 - For long work, add labelled parts: which source wins, the scope, what is off limits, what may be done without asking, the report to hand back, when to stop.
 - Name the finished deliverable, not its first step.
 - By default hand over the code: "You own this code. Change whatever the task needs, as long as the repo's patterns hold. Push back on a decision that is bad or unjustified before you build it." Narrow it for a minimal patch or a read-only task.
-- Use a subagent only to keep a context separate or to read in parallel. Run at most one that runs tests, builds or edits, and tell each subagent to start no subagent of its own, except the review subagent, which starts readers per the `review` skill.
+- Use a subagent only to keep a context separate or to read in parallel. Run at most one that runs tests, builds or edits - the ticket agent of the `build` skill - and tell each subagent to start no subagent of its own, except the ticket agent, which starts the review subagent and the merge classifier, and the review subagent, which starts readers.
 - Run a read-only subagent with an explicit model, `sonnet` or `haiku`; a fork inherits its parent's model unless one is named.
 - A brief for work that reads code tells the agent to load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols.
 - Ask each agent to return every number or finding with how to validate it: the command, query or `file:line` that reproduces it, runnable by Haiku or Sonnet in minutes.

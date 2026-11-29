@@ -19,6 +19,15 @@ export function feedLine(ticket, event, text, at) {
   return JSON.stringify({ at, ticket: Number(ticket), event, text: text || "" });
 }
 
+/** The line of a report that says how much work is left, else its first line. */
+export function reportSummary(text) {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.find((line) => line.startsWith("Work left:")) ?? lines[0] ?? "";
+}
+
 /** The line the build prints for an entry: the time, the ticket, the event and its text. */
 export function formatFeed(entry) {
   const time = entry.at.slice(11, 19);
