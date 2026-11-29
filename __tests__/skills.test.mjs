@@ -605,6 +605,15 @@ describe("a departure from a global rule is recorded in the repo, and is not a c
   });
 });
 
+describe("the review's readers run on Sonnet", () => {
+  test("the master review starts its readers on Sonnet, never Haiku", () => {
+    const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
+    assert.match(review, /start the readers of the Do lines at once, in one message, each on Sonnet/);
+    assert.doesNotMatch(review, /readers[^\n]*Haiku|Haiku[^\n]*readers/);
+    assert.doesNotMatch(readFileSync(join(ROOT, "README.md"), "utf8"), /Haiku readers/);
+  });
+});
+
 describe("a read-only subagent names its model", () => {
   test("the style's briefs say a read-only subagent runs on sonnet or haiku and a fork inherits unless named", () => {
     const style = readFileSync(join(ROOT, "output-styles/outputty.md"), "utf8");
