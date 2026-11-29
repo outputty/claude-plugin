@@ -59,7 +59,7 @@ const CASES = {
       label: "",
       placement: "agents",
       worktree: "ticket-" + request.ticket,
-      model: request.small ? "haiku" : "sonnet",
+      model: "sonnet",
       effort: "medium",
       bypass: true,
       prompt: flatten(prompt.join(" ")),

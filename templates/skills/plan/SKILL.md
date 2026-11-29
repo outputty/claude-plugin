@@ -64,8 +64,7 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
 - Offer a widening of scope as its own ticket and keep this one to the idea.
 - Send a codebase hunt to the `Explore` agent and research to `WebFetch`, and keep asking the questions that do not depend on them.
-- Decide the organization of the work yourself and ask nothing about it: one ticket or several, their order, blockers, base, priority, stack, gating, review depth, and closing, merging, splitting or reordering other tickets.
-- Decide every implementation choice yourself, which established pattern to use included: the simplest one that adds no new pattern. List each in the ticket and ask nothing about it. Ask about a pattern only when the user opened a pattern discussion in this session; a choice that needs a new pattern goes into the ticket as a decision to review, not into a question.
+- List each choice you decided yourself, per the style's Decisions, in the ticket.
 - Label each premise before building on it: grounded (cite the anchor), absent (say so at once), or unknown (say so, and offer a spike). State inside each question the premise it rests on.
 - Propose one canonical term when a term is vague or clashes with `CLAUDE.md`'s **Language**, and name the synonyms it replaces.
 - Probe each boundary with a concrete scenario from the user's real use.
@@ -76,8 +75,6 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 ## Don't
 
 - Don't start a build from a planning session, however the user asks: no build tab, no builder, no `/goal`, no `/build`. A plan ends at the filed ticket, and another session picks it.
-- Don't ask which ticket comes first, whether to split, merge or close a ticket, whether the build stacks, or what a ticket's priority, base or blockers are.
-- Don't ask about naming, file placement, helper or type structure, a test fixture, harness wiring, or which pattern to follow, unless the user asked to explore it.
 
 ## Glossary
 

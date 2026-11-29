@@ -3,7 +3,7 @@
  * Starts a herdr session for one case: build, build-loop, orchestrator, research, plan, question or proto.
  *
  * Usage: node session.mjs <case> [--ticket n] [--idea text] [--slug s] [--topic t] [--why text] [--what text]
- *                         [--goal line] [--feature branch] [--go-ahead] [--small] [--builder name] [--k n]
+ *                         [--goal line] [--feature branch] [--go-ahead] [--builder name] [--k n]
  *                         [--text question] [--prompt text] [--dry-run] [--repo name] [--agents a,b]
  *
  * It picks the name, tab, worktree, model and permission mode of the case, passes the prompt as an argument (so
@@ -30,7 +30,6 @@ const { positionals, values } = parseArgs({
     goal: { type: "string" },
     feature: { type: "string" },
     "go-ahead": { type: "boolean" },
-    small: { type: "boolean" },
     builder: { type: "string" },
     k: { type: "string" },
     text: { type: "string" },

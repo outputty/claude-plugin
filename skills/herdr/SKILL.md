@@ -20,7 +20,7 @@ Every session's `claude` runs with `--permission-mode bypassPermissions` except 
 
 Each case is `node <this skill's dir>/scripts/session.mjs <case> …`, which sets the name, tab, worktree, model and permission mode.
 
-- **Build**, in the agents tab: `build --ticket <n> --goal "<the /goal line the tracker skill printed>" --feature <branch>`, with `--go-ahead` when the user gave one and `--small` for a ticket that is well defined and small in scope (Haiku, else Sonnet).
+- **Build**, in the agents tab: `build --ticket <n> --goal "<the /goal line the tracker skill printed>" --feature <branch>`, with `--go-ahead` when the user gave one.
 - **Build loop**, in the agents tab: `build-loop --goal "<the loop /goal line the tracker skill printed>"`.
 - **Orchestrator**, in the agents tab and the repo's own checkout, with no worktree: `orchestrator [--prompt "<the line its starter gives>"]`; with none it lists the open tickets per the `tracker` skill and starts what is buildable.
 - **Research**: `research --slug <slug> --topic "<topic>"`.
@@ -67,6 +67,5 @@ A session whose own agent, found in `herdr agent list` by `$HERDR_PANE_ID`, is n
 - **Pane** - one terminal inside a tab.
 - **Agents tab** - the one tab per workspace that shows the orchestrator as the left column and the builders stacked one above the other on the right.
 - **Pick** - the ticket the user chose to build or plan.
-- **Question session** - a plan session a builder starts for one question; it files no ticket and answers the builder with `ANSWER <k>`.
 - **Needs-planning handoff** - a ticket labelled `needs-planning`, opened as a plan session with `plan --ticket <n>`, which carries the ticket's Why and What.
 - **`/goal`** - the line that sets a session's end condition.

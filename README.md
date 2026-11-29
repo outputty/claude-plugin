@@ -101,9 +101,10 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 
 ### Building
 
-`/build` runs on Haiku for a ticket that is well defined and small in scope, else Sonnet, one worktree per build, started at medium effort.
+`/build` runs on Sonnet as a coordinator, one worktree per build, started at medium effort; it starts a Sonnet ticket agent for each ticket.
 
 - The `tracker` skill lists what is open, with blockers and priority, and prints the goal line for one ticket and a loop goal line over every buildable ticket. A named set of tickets gets its own line.
+- The build session is a coordinator with a small context: before each ticket it has two read-only Sonnet subagents compare it with the queue and with the feature branch, and a ticket that no longer makes sense goes back to planning with its Why and What. A ticket agent, its own subagent, builds the ticket and starts the review subagents. The session prints a one-line feed of each milestone, merges, closes the ticket, adds a line to the batch PR's ledger, and answers questions about the ticket being built; I steer it from there.
 - Per ticket the build posts its layer plan, builds layer by layer onto one PR, simplifies the diff, runs its review, fixes what the review posts, and writes the docs last.
 - It runs every Implementation-criteria case and pastes the real output. The `/goal` judge reads those outputs.
 - It files no ticket while building: follow-ups are listed as it goes and filed once the PR is open, or merged where I allowed it.

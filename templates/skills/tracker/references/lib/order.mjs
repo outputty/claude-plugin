@@ -49,7 +49,7 @@ export function goalLines(numbers) {
     first +
     " is built by following /build " +
     first +
-    ": its PR is open and ready for review with the docs layer last and each Implementation-criteria case's real output pasted; or a question to the user is open and not yet answered";
+    ": its PR is open and ready for review with the docs layer last and each Implementation-criteria case's real output pasted";
   const loop =
     "/goal every buildable ticket is built by following /build: each PR is open and ready for review, or merged when the merge rule allows; the goal ends when no open ticket is buildable";
   return { one: first ? one : "", loop };
