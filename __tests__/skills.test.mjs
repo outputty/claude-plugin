@@ -271,7 +271,7 @@ describe("no prescribed layout", () => {
   test("the review is a skill run by a review subagent with a script pre-flight, and the builder commits small and handles a block through the advisor and the orchestrator", () => {
     const read = (path) => readFileSync(join(ROOT, path), "utf8");
     const review = read("templates/skills/review/SKILL.md");
-    assert.match(review, /The build starts the `outputty:review` subagent with the Agent tool/);
+    assert.match(review, /The ticket agent starts the `outputty:review` subagent with the Agent tool/);
     assert.match(review, /Run the master review once per ticket, after its last PR and its docs layer/);
     assert.ok(existsSync(join(ROOT, "templates/skills/review/references/master-brief.md")));
     assert.match(buildSkillText(), /Then run the master review of the whole ticket, once/);
@@ -581,7 +581,7 @@ describe("no prescribed layout", () => {
 describe("a plan decides the organization of the work itself", () => {
   test("it asks nothing about size, order, stack, gating, priority or closing a ticket", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
-    assert.match(plan, /Decide the ticket's \*\*Gating\*\* line .* yourself, and write both\. Ask nothing/);
+    assert.match(plan, /Decide the ticket's \*\*Gating\*\* line .* yourself, and write it\. Ask nothing/);
     assert.match(plan, /Give the ticket the `stack` label only when the user said the build stacks\. Ask nothing/);
     assert.match(plan, /decide yourself whether it is filed as one ticket or several/);
     const style = readFileSync(join(ROOT, "output-styles/outputty.md"), "utf8");
@@ -719,7 +719,7 @@ describe("prototype hands a published branch to plan and build", () => {
     for (const path of ["templates/skills/ticket/SKILL.md", "templates/skills/prototype/SKILL.md"]) {
       assert.match(
         read(path),
-        /offer a trial\. On the user's yes, run one trial fork per [a-z]+, each judged on that observable/,
+        /(offer a trial\. On the user's yes|when a command measures it), run one trial fork per [a-z]+, each judged on that observable/,
         path,
       );
       assert.doesNotMatch(read(path), /trial fork per [a-z]+ in parallel/, path);
@@ -742,7 +742,7 @@ describe("prototype hands a published branch to plan and build", () => {
     );
     assert.match(build, /checks\.mjs --base <base>/);
     const hook = read("hooks/context.md");
-    assert.match(hook, /read its summary in the same call/);
+    assert.match(hook, /Read the log in the next call/);
     assert.doesNotMatch(hook, /read the file in a separate call/);
     assert.match(read("output-styles/outputty.md"), /at most one that runs tests, builds or edits/);
   });
@@ -763,7 +763,10 @@ describe("spikes and test runs stay small", () => {
   test("the standing lines run a spike only on the user's ask, as one test case, and a test run only over what the change affects", () => {
     const text = readFileSync(join(ROOT, "hooks/context.md"), "utf8");
     assert.match(text, /Run a spike only when the user asks for one: write one test case/);
-    assert.match(text, /Run only the test files the change affects, never a script that runs them all/);
+    assert.match(
+      text,
+      /Run only the test files the change affects, and the full suite only when the change is overarching/,
+    );
     assert.doesNotMatch(text, /Run a spike as a fork/);
   });
 
@@ -877,7 +880,7 @@ describe("the plugin supplies its lines and style", () => {
     }
     const plan = read("templates/skills/plan/SKILL.md");
     assert.match(plan, /Name no file, symbol or seam; the build finds them\./);
-    assert.doesNotMatch(plan, /production-grade|\*\*Grade\*\*|\*\*Where\*\*/);
+    assert.doesNotMatch(plan, /production-grade|\*\*Grade\*\*|\*\*Where\*\*|Review effort/);
     const build = buildSkillText();
     assert.match(build, /Find the \*\*Sibling\*\* and the seam, and read them\./);
     assert.doesNotMatch(build, /\*\*Grade\*\*|\*\*Where\*\*|Build the seam that the ticket/);
@@ -959,7 +962,7 @@ describe("the plugin supplies its lines and style", () => {
         build.indexOf("Then read each caller of that function") < build.indexOf("Commit each chunk with its test"),
       "after the tests prove a change, the build simplifies the whole function, then its callers, before the commit",
     );
-    assert.match(build, /keep each step, a command or a query, to as few jobs as possible, ideally one/);
+    assert.match(build, /keep each step, a command or a query, to one job/);
     assert.match(
       build,
       /When a change in the caller lets the function drop a check, a branch or a parameter, make the fix there instead/,
@@ -1267,11 +1270,8 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
     assert.match(tracker, /\*\*Buildable\*\* - labelled `ready`, with no assignee and every blocker closed\./);
   });
 
-  test("a session on Fable calls no advisor in /build or /plan, and classification runs on Haiku", () => {
-    assert.match(
-      build,
-      /On a session running on Fable, never call `advisor`: where a step calls it and a clean context adds value, start a general-purpose agent briefed for that task instead/,
-    );
+  test("a plan session on Fable calls no advisor, and classification runs on Haiku", () => {
+    assert.doesNotMatch(build, /On a session running on Fable/);
     assert.match(
       read("templates/skills/plan/SKILL.md"),
       /On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call/,
@@ -1321,9 +1321,12 @@ describe("herdr opens research and loop sessions, in bypass-permissions mode, wi
     assert.doesNotMatch(herdr, /stop after \d+ turns/);
   });
 
-  test("a plan or question session starts without the bypass flag, and a question session answers its builder", () => {
+  test("a plan or question session starts in auto mode and names the plan skill, and a question session answers its builder", () => {
     const herdr = read("skills/herdr/SKILL.md");
-    assert.match(herdr, /A plan or question session starts without `--permission-mode bypassPermissions`/);
+    assert.match(
+      herdr,
+      /A plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill/,
+    );
     assert.match(herdr, /\*\*Question\*\*, for one question of a builder: `question --builder <name> --k <k> --text/);
     const plan = read("templates/skills/plan/SKILL.md");
     assert.match(plan, /send the builder the summary without being asked/);

@@ -10,9 +10,9 @@ Input: a PR number, its base branch, a mode (`review`, `recheck`, `docs` or `mas
 
 ## Steps
 
-The build starts the review subagent; the subagent runs the rest. Copy this checklist into your first reply and tick each item as it lands:
+The ticket agent starts the review subagent; the subagent runs the rest. Copy this checklist into your first reply and tick each item as it lands:
 
-- [ ] 1. The build starts the `outputty:review` subagent with the Agent tool, whose prompt is only `mode <mode>, PR <n>, base <branch>, round <k>` and nothing else from its own session. The agent definition preloads this skill, so the subagent reads no file to start and the builder cannot edit its review. Each run is a new subagent with an empty context.
+- [ ] 1. The ticket agent starts the `outputty:review` subagent with the Agent tool, whose prompt is only `mode <mode>, PR <n>, base <branch>, round <k>` and nothing else from its own session. The agent definition preloads this skill, so the subagent reads no file to start and the ticket agent cannot edit its review. Each run is a new subagent with an empty context.
 - [ ] 2. Mode `review`, `docs` and `master`: run `node <skills dir>/outputty-review/references/facts.mjs <n> <base>`, with `master` added as a third argument in mode master, where the skills dir is `~/.claude/skills` as an absolute path, never the PR's worktree: it pins the head and prints the commits, the counts, the stops and `masterAdvised`. When `stops.shas` is not empty, return its `report` and `next` and stop.
 - [ ] 3. Mode `review`, the quick review: read the whole diff against the fixed point once and answer the boxes of [references/quick-brief.md](references/quick-brief.md) yourself, at face value: fetch no ticket, check out no worktree and start no subagent. Aim for under a minute.
 - [ ] 4. Mode `master`: check the head out and gather the evidence per [references/evidence-brief.md](references/evidence-brief.md), then start the readers of the Do lines at once, in one message, each on Sonnet and each given its axes' briefs, [references/reader-contract.md](references/reader-contract.md), [references/master-brief.md](references/master-brief.md) and the evidence directory. The briefs are [references/standards-brief.md](references/standards-brief.md), [references/spec-brief.md](references/spec-brief.md), [references/correctness-brief.md](references/correctness-brief.md), [references/provenance-brief.md](references/provenance-brief.md), [references/tests-brief.md](references/tests-brief.md) and [references/simplicity-brief.md](references/simplicity-brief.md). Skip an axis with nothing to read, and list it under Not run: Standards and Correctness without code lines, Spec without a spec, Tests without a spec or a test file, Provenance without an added file, export or dependency, and Simplicity under 30 code lines.
@@ -32,7 +32,7 @@ The build starts the review subagent; the subagent runs the rest. Copy this chec
 - Close a thread only with `settle.mjs close`, after you opened the source at the head and it shows the finding fixed, or a reply's pointer shows the finding wrong. Quote that source in the reply.
 - Settle every open thread in a recheck: `close` it, or `keep` it with what is still wrong. A thread you leave unsettled is a defect of the recheck.
 - Run one review per PR. Run a recheck only when `status.mjs <pr> <round> --check` says `open`: a fix or a reply landed on a thread since the last round. On `idle`, start none.
-- Run the master review once per ticket, after its last PR and its docs layer. The build decides whether a ticket of one PR needs it.
+- Run the master review once per ticket, after its last PR and its docs layer. The ticket agent decides whether a ticket of one PR needs it.
 - Name a thread that waits on the user's answer, in the report, as waiting.
 
 ## Don't

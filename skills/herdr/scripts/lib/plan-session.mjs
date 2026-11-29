@@ -38,12 +38,24 @@ export function reasonFromTicket(ticket) {
   return problem ? { why: ticket.title, what: problem } : null;
 }
 
+/**
+ * The first message of a plan or question session: it names the skill, because a typed `/plan` is Claude Code's own
+ * command that turns plan mode on before the skill runs.
+ */
+function askForPlanSkill(args) {
+  return (
+    "Run the outputty-plan skill with the Skill tool and these arguments: " +
+    args +
+    " Stay in auto mode: no plan mode, no ExitPlanMode."
+  );
+}
+
 /** The prompt of a plan session: the ticket with its Why and What, or the idea. A ticket with no reason is refused. */
 function planPrompt(request) {
-  if (request.idea) return "/plan " + flatten(request.idea);
+  if (request.idea) return askForPlanSkill(flatten(request.idea));
   need(request, "ticket", "why", "what");
   const sentence = (text) => flatten(text).replace(/\.$/, "");
-  return "/plan " + request.ticket + " Why: " + sentence(request.why) + ". What: " + sentence(request.what) + ".";
+  return askForPlanSkill(request.ticket + " Why: " + sentence(request.why) + ". What: " + sentence(request.what) + ".");
 }
 
 const CASES = {
@@ -115,6 +127,7 @@ const CASES = {
       model: OPUS,
       effort: "",
       bypass: false,
+      auto: true,
       prompt: planPrompt(request),
     };
   },
@@ -129,7 +142,8 @@ const CASES = {
       model: OPUS,
       effort: "",
       bypass: false,
-      prompt: "/plan question " + request.k + " from " + request.builder + ": " + flatten(request.text),
+      auto: true,
+      prompt: askForPlanSkill("question " + request.k + " from " + request.builder + ": " + flatten(request.text)),
     };
   },
   proto(request) {
@@ -178,6 +192,7 @@ export function claudeArgs(session) {
   const args = [];
   if (session.worktree) args.push("--worktree", session.worktree);
   if (session.bypass) args.push("--permission-mode", "bypassPermissions");
+  if (session.auto) args.push("--permission-mode", "auto");
   if (session.model) args.push("--model", session.model);
   if (session.effort) args.push("--effort", session.effort);
   return [...args, session.prompt];

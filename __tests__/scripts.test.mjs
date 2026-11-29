@@ -42,9 +42,16 @@ describe("the herdr session script starts each case by its rules", () => {
       "x",
     ]);
     assert.equal(started.name, "plan1769");
-    assert.deepEqual(started.args.slice(-1), ["/plan 1769 Why: a ruling is open. What: decide it."]);
-    // The plan and question sessions start in the default mode, with nothing to enable.
+    assert.deepEqual(started.args.slice(-1), [
+      "Run the outputty-plan skill with the Skill tool and these arguments: 1769 Why: a ruling is open. What: decide it. Stay in auto mode: no plan mode, no ExitPlanMode.",
+    ]);
+    // The plan and question sessions start in auto mode, and a typed /plan would turn plan mode on.
     assert.equal(started.args.includes("bypassPermissions"), false);
+    assert.deepEqual(
+      started.args.slice(started.args.indexOf("--permission-mode"), started.args.indexOf("--permission-mode") + 2),
+      ["--permission-mode", "auto"],
+    );
+    assert.equal(started.args.at(-1).startsWith("/plan"), false);
     // A ticket with neither a send-back comment nor a Problem line has no reason to give.
     const dir = mkdtempSync(join(tmpdir(), "empty-ticket-"));
     writeFileSync(join(dir, "t.json"), JSON.stringify({ title: "T", body: "", comments: [] }));
@@ -95,7 +102,10 @@ describe("the herdr session script starts each case by its rules", () => {
       "x",
     ]);
     assert.equal(started.name, "shop-builder-1-ask-3");
-    assert.equal(started.args.at(-1), "/plan question 3 from shop-builder-1: Cast here? or later?");
+    assert.equal(
+      started.args.at(-1),
+      "Run the outputty-plan skill with the Skill tool and these arguments: question 3 from shop-builder-1: Cast here? or later? Stay in auto mode: no plan mode, no ExitPlanMode.",
+    );
   });
 
   test("a plan for a ticket takes its Why and What from the ticket, so its prompt is never bare", async () => {
@@ -125,7 +135,10 @@ describe("the herdr session script starts each case by its rules", () => {
         "x",
       ]),
     );
-    assert.equal(started.args.at(-1), "/plan 9 Why: a ruling is open. What: decide it.");
+    assert.equal(
+      started.args.at(-1),
+      "Run the outputty-plan skill with the Skill tool and these arguments: 9 Why: a ruling is open. What: decide it. Stay in auto mode: no plan mode, no ExitPlanMode.",
+    );
   });
 
   test("a planning session never starts a build", async () => {
@@ -294,7 +307,10 @@ describe("the tracker scripts order tickets, refuse a blank send-back and read t
     const body = await load(join(TRACKER, "lib/ticket.mjs"));
     assert.throws(() => body.sendBackComment("a reason", "  "), /needs a Why and a What/);
     assert.equal(body.sendBackComment("r.", "w."), "needs-planning:\n**Why:** r.\n**What:** w.");
-    assert.equal(body.planPrompt("7", "r.", "w"), "/plan 7 Why: r. What: w.");
+    assert.equal(
+      body.planPrompt("7", "r.", "w"),
+      "Run the outputty-plan skill with the Skill tool and these arguments: 7 Why: r. What: w. Stay in auto mode: no plan mode, no ExitPlanMode.",
+    );
     assert.equal(body.baseOf("- Base: `prototype/x`"), "prototype/x");
     assert.equal(body.baseOf("no base"), "main");
   });

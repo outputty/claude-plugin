@@ -5,13 +5,13 @@ description: "Opens a session in a new Herdr tab once its skill is chosen: a pla
 
 # herdr
 
-Every session's `claude` runs with `--permission-mode bypassPermissions` except a plan or question session's, and with `--worktree` except the orchestrator. The script `scripts/session.mjs` starts them all.
+Every session's `claude` runs with `--permission-mode bypassPermissions` except a plan or question session's, which runs in `--permission-mode auto`, and with `--worktree` except the orchestrator. The script `scripts/session.mjs` starts them all.
 
 ## Steps
 
 - [ ] 1. Outside Herdr (`test "${HERDR_ENV:-}" = 1` fails), print the `claude --worktree …` command for the user to run, and stop.
 - [ ] 2. Create every worktree from the latest `main`: `git checkout main` and `git pull` first, or add the worktree from `origin/main` when the primary checkout holds other work.
-- [ ] 3. Run `node <this skill's dir>/scripts/session.mjs <case> <flags>` per The cases: it creates the tab and the pane, picks the name, and starts `claude` with the case's flags and its prompt as an argument, so nothing needs quoting. A plan or question session starts without `--permission-mode bypassPermissions`, so it starts in the default mode with nothing to enable.
+- [ ] 3. Run `node <this skill's dir>/scripts/session.mjs <case> <flags>` per The cases: it creates the tab and the pane, picks the name, and starts `claude` with the case's flags and its prompt as an argument, so nothing needs quoting. A plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` is Claude Code's own command and turns plan mode on.
 - [ ] 4. After a failure run the same command again: it starts nothing when the agent exists, and tries a start that never reached `herdr agent list` once more.
 - [ ] 5. Read the pane once and confirm the session started (`/goal active` for a build).
   - On an empty tab, retry once, then report.
@@ -57,7 +57,7 @@ A session whose own agent, found in `herdr agent list` by `$HERDR_PANE_ID`, is n
 
 - Don't run a bare `herdr worktree create --cwd <path>`.
 - Don't start a build from a plan, prototype, research or question session; `session.mjs` refuses it.
-- Don't start a plan session with a bare `/plan <n>`: it carries the ticket's Why and What.
+- Don't start a plan session with a typed `/plan <n>`: Claude Code's own `/plan` turns plan mode on, so the prompt names the `outputty-plan` skill and carries the ticket's Why and What.
 - Don't send a `/goal` with `herdr agent prompt`.
 
 ## Glossary
