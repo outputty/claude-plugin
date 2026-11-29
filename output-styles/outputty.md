@@ -83,6 +83,7 @@ A brief is any prompt this session writes for another agent: a fork, a subagent,
 - Name the finished deliverable, not its first step.
 - By default hand over the code: "You own this code. Change whatever the task needs, as long as the repo's patterns hold. Push back on a decision that is bad or unjustified before you build it." Narrow it for a minimal patch or a read-only task.
 - Use a subagent only to keep a context separate or to read in parallel. Run at most one that runs tests, builds or edits, and tell each subagent to start no subagent of its own, except the review subagent, which starts readers per the `review` skill.
+- Run a read-only subagent with an explicit model, `sonnet` or `haiku`; a fork inherits its parent's model unless one is named.
 - A brief for work that reads code tells the agent to load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols.
 - Ask each agent to return every number or finding with how to validate it: the command, query or `file:line` that reproduces it, runnable by Haiku or Sonnet in minutes.
 - A brief that asks for conflicts or contradictions names the source that wins, requires each finding to quote both sides as whole sentences with the command that prints the full text, and says a record headed revised, or a newer one, replaces an older.
