@@ -222,6 +222,20 @@ describe("the build scripts read state and do only what is missing", () => {
     );
   });
 
+  test("reconcile gives each ticket of a session a verdict and an action", async () => {
+    const lib = await load(join(BUILD, "lib/reconcile.mjs"));
+    const pr = (number, state, merged) => ({ number, state, merged });
+    const ticket = (state, assignees = [], inLedger = true) => ({ state, assignees, inLedger });
+    assert.equal(lib.classifyTicket(ticket("CLOSED"), [pr(1, "MERGED", true)]).verdict, "done");
+    assert.equal(lib.classifyTicket(ticket("OPEN"), [pr(1, "MERGED", true)]).verdict, "merged-open");
+    assert.equal(lib.classifyTicket(ticket("OPEN"), [pr(2, "OPEN", false)]).verdict, "pr-open");
+    assert.equal(lib.classifyTicket(ticket("OPEN", ["me"]), []).verdict, "claimed-no-pr");
+    assert.equal(lib.classifyTicket(ticket("OPEN"), []).verdict, "idle");
+    assert.equal(lib.classifyTicket(ticket("CLOSED"), [pr(3, "CLOSED", false)]).verdict, "closed-unmerged");
+    assert.equal(lib.classifyTicket(ticket("CLOSED", [], false), [pr(1, "MERGED", true)]).verdict, "no-ledger-line");
+    assert.deepEqual(lib.sessionTickets("- #9 b\n- #3 a\n", [3, 12], [5]), [3, 5, 9, 12]);
+  });
+
   test("cleanup removes a review's worktree and folders, and a rerun finds nothing", () => {
     const { dir, git } = tempRepo();
     mkdirSync(join(dir, "tmp/review-7-evidence"), { recursive: true });

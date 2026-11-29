@@ -611,6 +611,7 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
     assert.match(build, /Run `feed\.mjs tail` under the `Monitor` tool/);
     assert.match(build, /`TaskStop` it and send the message again, which resumes it with its context/);
     assert.match(build, /\*\*Context\*\* \(the ticket in two lines\), \*\*Now\*\*.*\*\*End state\*\*.*\*\*Example\*\*/);
+    assert.match(build, /\*\*reconcile every ticket of the session\*\*, not only this one/);
     assert.match(build, /Don't start a subagent or fork to implement a layer from inside a ticket agent/);
     assert.doesNotMatch(build, /Never compact between the PRs of a stack/);
     const agent = readFileSync(join(ROOT, "agents/ticket.md"), "utf8");
