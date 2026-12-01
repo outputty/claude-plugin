@@ -60,6 +60,7 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 
 ## Do
 
+- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Plan nothing that contradicts it, and settle each ruling by it.
 - Edit no repo file and file no ticket until the user says go.
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
 - Offer a widening of scope as its own ticket and keep this one to the idea.
