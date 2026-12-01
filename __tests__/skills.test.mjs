@@ -657,6 +657,15 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
 });
 
 describe("the review subagent reads every axis itself", () => {
+  test("a READY message is relayed, never reviewed, and no skill claims a build's handover", () => {
+    const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
+    assert.doesNotMatch(review.split("\n")[2], /hands over a PR/);
+    assert.match(
+      readFileSync(join(ROOT, "hooks/context.md"), "utf8"),
+      /A message that starts `READY #<n>` is the orchestrator's: relay it to the user per the `herdr` skill, and review, edit and merge nothing on it/,
+    );
+  });
+
   test("the master review starts no reader and no checker", () => {
     const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
     assert.match(review, /review every axis yourself, one after another, each by its brief/);

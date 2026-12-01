@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Reviews a build's PR with a review subagent the ticket agent starts: a quick review of every PR, at face value against the code rules, and once per ticket a master review of the whole ticket across six axes, a judge and a revisit of the plan; one GitHub thread per finding, a recheck that closes the threads that are fixed, and a docs check after the docs layer. Use as /review with a PR number, or when a build hands over a PR."
+description: "Reviews a build's PR with a review subagent the ticket agent starts: a quick review of every PR, at face value against the code rules, and once per ticket a master review of the whole ticket across six axes, a judge and a revisit of the plan; one GitHub thread per finding, a recheck that closes the threads that are fixed, and a docs check after the docs layer. Use as /review with a PR number."
 argument-hint: "<pr number> [recheck <round>]"
 ---
 
