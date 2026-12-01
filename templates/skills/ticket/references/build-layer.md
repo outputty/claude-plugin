@@ -12,4 +12,5 @@ Step 9's loop, for each layer in order.
 - Run `checks.mjs --base <base> --cmd "<the repo's format check>" --cmd "<its lint>"` over the layer: it counts an error as pre-existing only when the base commit prints it too. Fix every `newErrors` entry and run it again; publish only on a `pass` verdict.
 - Put core functionality first: run the typecheck command and write type-level tests only after the last layer of the ticket, the last PR of a `stack`, unless the ticket is about aligning typechecks.
 - Publish with `layer.mjs publish --base <base> [--below <branch under it>] [--stack] --title "<title>" --body-file tmp/pr.md`: it pushes, opens the ticket's PR once (a `stack` ticket: this layer's PR, on the layer below) and links the stack on GitHub in the same call.
+- For a UI ticket, start the dev server with `--host 0.0.0.0` before the first edit, print its LAN URL, and show a screenshot or mock before changing a page's look.
 - When blocked, or a fix fails twice, follow the blocked reference that step 1 links.

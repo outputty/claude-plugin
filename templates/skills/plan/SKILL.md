@@ -75,6 +75,7 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 ## Don't
 
 - Don't start a build from a planning session, however the user asks: no build tab, no builder, no `/goal`, no `/build`. A plan ends at the filed ticket, and another session picks it.
+- Don't plan a refusal, validation, warning or guard rail that only protects the user from a misuse, and don't ask the user whether to add one. A capability the code exposes on a layer, engine or runner is allowed unless it is a provable code bug or the user explicitly says to fix it.
 
 ## Glossary
 
