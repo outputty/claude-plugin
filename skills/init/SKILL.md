@@ -27,7 +27,7 @@ Copy this checklist into your first reply and into `init.md`, and tick each item
   - Remove, by meaning, what an older init merged into the file: the flow (`/plan`, `/prototype`, `/tickets`, `/build`, `/dream` in order), the standing lines, and every line `hooks/context.md` or `~/.claude/rules/outputty-code.md` says.
 - [ ] 8. Show the user the draft with its `file:line` sources, one round of questions with recommendations, and the diff against the current `CLAUDE.md`. Write only on the user's yes, and print `CLAUDE.md: settled`.
 - [ ] 9. Add the repo's test, lint and typecheck commands to `permissions.allow`.
-- [ ] 10. Create the tracker's labels, per the `tracker` skill.
+- [ ] 10. Create the tracker's labels: `gh label create <name> --color <hex> --force` for `ready` 0e8a16, `priority:high` b60205, `priority:low` c2e0c6, `needs-planning` d93f0b, `spike` fbca04 and `stack` 5319e7.
 - [ ] 11. Read the board ids with the `tracker` skill's **Board** commands and write them under **This repo** in `CLAUDE.md`.
 - [ ] 12. Run every documented command and snippet that the draft cites.
   - A failing one goes back to step 7 with its error; open the PR only when each one passes.

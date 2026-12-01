@@ -41,9 +41,9 @@ The agents tab, labelled `(agents)`, holds the orchestrator and the builders; pl
 A session whose own agent, found in `herdr agent list` by `$HERDR_PANE_ID`, is named `<repo>-orchestrator` is the orchestrator.
 
 - Start plan and build sessions per the cases, as the user asks or as the `tracker` skill's list shows.
-- At the start of a batch, a `/goal` run, create `feature/<slug>` from `main` per the `tracker` skill, and name it in each builder's prompt.
+- At the start of a batch, a `/goal` run, create `feature/<slug>` from `main` with `git push origin origin/main:refs/heads/feature/<slug>`, and name it in each builder's prompt.
 - A message that starts `READY #<n>`: tell the user the PR, its branch and the three lines, and ask whether to merge it or everything in the batch. On everything, send `herdr agent prompt <builder> "GO-AHEAD <branch>"` to every builder of the batch; to withdraw it, send `STOP <branch>` the same way.
-- When every ticket of a batch is in its feature branch, open the branch's PR into `main` per the `tracker` skill. When the user said "merge everything", merge that PR yourself and tell the user; otherwise tell the user and ask. A merge that deploys waits for the user's yes.
+- When every ticket of a batch is in its feature branch, open the branch's PR into `main` with `gh pr create --base main --head feature/<slug> --title "<title>" --body-file tmp/pr.md`. When the user said "merge everything", merge that PR yourself and tell the user; otherwise tell the user and ask. A merge that deploys waits for the user's yes.
 - Build, edit and review nothing.
 
 ## Do

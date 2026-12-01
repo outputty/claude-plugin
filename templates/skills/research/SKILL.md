@@ -18,7 +18,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 4. Validate each finding against its source yourself. Redo, with a fresh agent, each question whose finding fails or cannot be validated.
 - [ ] 5. Ask the user each question the findings raise, per step 1, and research the answers.
 - [ ] 6. Write `docs/research/<slug>.md`: the topic, then each category with its findings, each with its source and how to validate it, then what stays unknown.
-- [ ] 7. Commit it, push the branch, and open a PR per the `tracker` skill. Report the PR and the document's path.
+- [ ] 7. Commit it, push the branch, and open a PR with `gh pr create --base main --title "<title>" --body-file tmp/pr.md`. Report the PR and the document's path.
 
 ## Do
 

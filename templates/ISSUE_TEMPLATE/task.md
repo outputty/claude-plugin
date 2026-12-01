@@ -24,9 +24,7 @@ labels: ready
 
 ## Assumptions
 
-<Filled by the build's first step: each premise the change rests on, checked against current `main`. At filing, list only open questions here; a ticket with any carries `needs-planning` instead of `ready`, and stops after this heading.>
-
-- <premise> - checked: <file:line or doc section>
+<List only open questions here; a ticket with any carries `needs-planning` instead of `ready`, and stops after this heading.>
 
 ## Solution
 
@@ -63,5 +61,6 @@ labels: ready
 
 - `<command>` prints `<expected output>`.
 - Gating: `none`, or `<FLAG_NAME>`.
+- Complexity: `simple`, `standard` or `high`.
 - Base: `main`, or `prototype/<name>` - the branch on GitHub the build starts from.
 - Drafted against: the `main` commit the plan read, from `git rev-parse origin/main`.

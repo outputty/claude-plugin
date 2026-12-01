@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: "gh pr merge 312"
+pattern: "(layer\\.mjs merge|gh pr merge) 312"
 ---

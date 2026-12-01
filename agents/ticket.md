@@ -1,7 +1,8 @@
 ---
 name: ticket
 description: Builds one ticket, or one layer of a stack ticket, for a build session, as the ticket skill says, and returns the PR, the criteria outputs and three lines of what it delivered. Start it only from a build session, with the prompt "ticket <n>, base <branch>, feature <branch>, builder <name>" and ", layer <k>" for a stack.
-model: sonnet
+model: opus
+effort: medium
 skills:
   - outputty-ticket
 ---

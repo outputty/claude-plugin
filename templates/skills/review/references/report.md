@@ -10,7 +10,7 @@ The review's body is posted with its inline threads. In this order:
 
 **Cleared**: each item cleared by a source, with the source quoted, and each false claim with the claim and the source side by side.
 
-**Dropped**: the count of reader findings the judge dropped.
+**Dropped**: the count of findings the judge dropped.
 
 **Not run**: each axis skipped with its reason, the tests, and anything the reviewers could not check.
 
