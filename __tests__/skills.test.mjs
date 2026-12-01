@@ -679,6 +679,31 @@ describe("the review subagent reads every axis itself", () => {
     );
   });
 
+  test("principles.md is required by the standing lines, drafted by init, and read by plan, build and review", () => {
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    assert.match(
+      read("hooks/context.md"),
+      /Every repo holds `principles\.md` at its root, in no fixed format: a high-level description of the project, what is being built and what must be built, always written as the desired future state/,
+    );
+    assert.match(read("hooks/context.md"), /A repo without one gets it from `\/outputty:init`/);
+    assert.match(
+      read("skills/init/SKILL.md"),
+      /With no `principles\.md`, ask the user to describe the project in free form/,
+    );
+    assert.match(
+      read("templates/skills/plan/SKILL.md"),
+      /Read `principles\.md` first: it is the desired future state, so a ticket may be ahead of the code/,
+    );
+    assert.match(
+      buildSkillText(),
+      /The repo's `principles\.md`, the desired future state, which wins over the code and the tickets/,
+    );
+    assert.match(
+      read("templates/skills/review/references/master-brief.md"),
+      /move the code toward the desired future state in the repo's `principles\.md`/,
+    );
+  });
+
   test("a READY message is relayed, never reviewed, and no skill claims a build's handover", () => {
     const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
     assert.doesNotMatch(review.split("\n")[2], /hands over a PR/);

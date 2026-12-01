@@ -26,6 +26,7 @@ Copy this checklist into your first reply and into `init.md`, and tick each item
 - [ ] 7. Draft `tmp/CLAUDE.draft.md` from the findings, a part they do not cover becoming a question: what the project is (its name and one sentence); where each kind of knowledge lives, in the shape of [references/where-things-live.md](references/where-things-live.md); **Language**, one line per term with the words it replaces; and the tracker ids.
   - Remove, by meaning, what an older init merged into the file: the flow (`/plan`, `/prototype`, `/tickets`, `/build`, `/dream` in order), the standing lines, and every line `hooks/context.md` or `~/.claude/rules/outputty-code.md` says.
 - [ ] 8. Show the user the draft with its `file:line` sources, one round of questions with recommendations, and the diff against the current `CLAUDE.md`. Write only on the user's yes, and print `CLAUDE.md: settled`.
+  - With no `principles.md`, ask the user to describe the project in free form: what it is, what is being built and what must be built, as the desired future state. Write the file only on the user's yes.
 - [ ] 9. Add the repo's test, lint and typecheck commands to `permissions.allow`.
 - [ ] 10. Create the tracker's labels: `gh label create <name> --color <hex> --force` for `ready` 0e8a16, `priority:high` b60205, `priority:low` c2e0c6, `needs-planning` d93f0b, `spike` fbca04 and `stack` 5319e7.
 - [ ] 11. Read the board ids with the `tracker` skill's **Board** commands and write them under **This repo** in `CLAUDE.md`.
