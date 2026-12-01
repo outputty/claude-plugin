@@ -657,6 +657,28 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
 });
 
 describe("the review subagent reads every axis itself", () => {
+  test("a build settles an open ruling from later tickets and past work, and asks the user only for a core premise", () => {
+    const build = buildSkillText();
+    assert.match(build, /Settle each ruling its body leaves open per/);
+    assert.match(build, /recording `Inferred: <ruling> - <source>`/);
+    assert.match(build, /only when a ruling changes a core premise of the product/);
+    assert.match(build, /or a ruling no source settles has several answers/);
+    assert.match(
+      build,
+      /settled as allowed: a capability the code exposes stays allowed unless it is a provable code bug/,
+    );
+    assert.match(
+      readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8"),
+      /Don't plan a refusal, validation, warning or guard rail that only protects the user from a misuse/,
+    );
+    assert.match(build, /forces you to rewrite an existing test, not add one/);
+    assert.match(build, /A changed snapshot alone proves nothing: read it in context/);
+    assert.match(
+      build,
+      /The user decides, so send the ticket back, when the ruling changes a core premise of the product/,
+    );
+  });
+
   test("a READY message is relayed, never reviewed, and no skill claims a build's handover", () => {
     const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
     assert.doesNotMatch(review.split("\n")[2], /hands over a PR/);
