@@ -11,13 +11,8 @@ description: ts-pattern traps and fixes. Use when code imports ts-pattern.
 - Test an exhaustive match with the real site's type parameter.
 - Pass the symbol itself to match one symbol: `.with(MY_SYMBOL)`.
 - Use a literal pattern rather than an object pattern on a hot path.
-
-## Don't
-
-- Don't call `.exhaustive()` on a value whose type is a type parameter.
-- Don't use `.otherwise()` where every case must be handled.
-- Don't use `P.symbol` to match one symbol.
-- Don't call `match()` inside a per-element loop.
+- Close a `match()` with `.exhaustive()` where every case must be handled, and with `.otherwise()` where the rest share one arm.
+- In a per-element loop, branch with a plain `switch` or comparison.
 
 ## Glossary
 

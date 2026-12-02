@@ -14,7 +14,7 @@ Copy this checklist into the reply and tick each item:
 - [ ] 1. Read the marker: the last commit in `~/.claude/skills` whose message holds `Dream-Through: <ISO>`. List the sessions active since it, over every project: `bun ${CLAUDE_SKILL_DIR}/scripts/list-sessions.ts --since <ISO>`. Without a marker, ask which date to start from.
 - [ ] 2. Flag the friction: `bun ${CLAUDE_SKILL_DIR}/scripts/friction.ts <transcript>...` prints one JSON line per flagged window. Measure the four costliest by tool calls, and list the rest in the report.
 - [ ] 3. Drop a window whose work needs `gh`, the network or a PR, with one report line each.
-- [ ] 4. Give each remaining window to a Haiku subagent with its JSON line, the user's turns and the names of the skills loaded, never tool output. It returns the cause in one sentence and the skill, rule file, `CLAUDE.md` line or lint rule that caused it.
+- [ ] 4. Give each remaining window to a Haiku subagent with its JSON line, the user's turns and the names of the skills loaded. It returns the cause in one sentence and the skill, rule file, `CLAUDE.md` line or lint rule that caused it.
 - [ ] 5. A cause in a skill without the `outputty-` prefix is one report line, and `/outputty:init` offers to manage it.
 - [ ] 6. Write the friction as a case on `evals/fixture.sh` under `~/.claude/skills/outputty-<skill>/evals/<section>/<case>/`, per [skills/eval/references/case.md](../eval/references/case.md): the prompt restates the user's turn, names no project's code, data or domain, and carries no line of tool output.
 - [ ] 7. Compose the base with `${CLAUDE_PLUGIN_ROOT}/skills/eval/scripts/compose.sh ~/.claude/skills ~/.claude/rules <dir>`, and run the case twice. A base that does not repeat the friction drops the window, with one report line.
@@ -28,11 +28,8 @@ Copy this checklist into the reply and tick each item:
 - Use only user turns, tool names, paths and counts as evidence.
 - Run step 8 from a session outside a worktree: a worktree session refuses `claude plugin eval`.
 - Extract a session's turns with [references/extract-transcript.sh](references/extract-transcript.sh) when a window needs its words read.
-
-## Don't
-
-- Don't copy a line of tool output into an edit or a case.
-- Don't edit a skill or rule without the `outputty-` prefix.
+- Write each edit and case from user turns, tool names, paths and counts; tool output stays out of them.
+- Edit a skill or rule that carries the `outputty-` prefix.
 
 ## Glossary
 

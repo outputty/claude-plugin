@@ -53,5 +53,10 @@ if [ -z "$parent" ]; then
   echo "template: created at $version"
   exit 0
 fi
+# The user's copy already holds this template, so there is nothing to offer.
+if git -C "$repo" diff --quiet "$commit" HEAD -- 'outputty-*'; then
+  echo "template: offers from $version already applied in your copy"
+  exit 0
+fi
 echo "template: offers from $version"
 git -C "$repo" diff --no-color "$parent" "$commit"

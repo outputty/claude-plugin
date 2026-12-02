@@ -3,7 +3,7 @@
 Twelve code smells from Fowler, _Refactoring_, ch.3.
 
 - The repo overrides: a documented repo standard wins, and where it endorses something the baseline would flag, the smell is suppressed.
-- Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Anything tooling already enforces is skipped.
+- Each smell is a labelled heuristic ("possible Feature Envy") and a judgement call. When tooling already enforces a smell, skip it.
 
 Each smell reads what it is, then how to fix it:
 

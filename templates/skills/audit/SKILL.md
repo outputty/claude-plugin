@@ -26,27 +26,23 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 12. Read every file. Judge **Structure**, **Docstrings and comments** and **Tests** by reading, with references from the language server; **Names** from the tally, against the **Language** section first.
 - [ ] 13. Record each discrepancy as a finding under the group of the rule it quotes, and each unclear case as a question, per the Do lines.
 - [ ] 14. Put every question to the user with `AskUserQuestion`, four per call, each naming its `file:line` and offering its readings as the options, with what each reading would make of the code.
-- [ ] 15. An answer turns the question into a finding or drops it. A question left open stays open in the report, and nothing that depends on it enters the plan.
+- [ ] 15. An answer turns the question into a finding or drops it. A question left open stays open in the report, and the plan holds only what no open question touches.
 - [ ] 16. Where the session cannot ask, the report lists the questions instead.
 - [ ] 17. Report in the shape of [references/report.md](references/report.md).
 
 ## Do
 
-- Hold that a case the rules do not settle, code whose purpose is unclear, or anything broken met on the way is a question, never a finding; the scan goes on meanwhile.
-- Read the rules from their files at the start and quote each one in its finding as the whole sentence, never a clause.
+- Record a case the rules do not settle, code whose purpose is unclear, and anything broken met on the way as a question, and carry on the scan.
+- Read the rules from their files at the start and quote each one in its finding as the whole sentence.
 - Look code up per **Exploring**, as the audit itself reads it.
 - List a rule that cannot be checked in files as not checked, with the reason.
 - Take what a tool can list or count from the tool, and probe it on a known case before its count stands for a rule.
 - Record a finding as its `file:line`, the rule's own words, and what the code does instead, in one line.
 - Record a question as its `file:line`, what is unclear, and the readings it could have.
 - Order the refactor plan so each refactor leaves the program working, each naming the findings it resolves, the files it touches, what must land before it, and a before and after in code.
-- List a refactor that rests on an open question under **Next**, never in the plan.
-
-## Don't
-
-- Don't skip a rule.
-- Don't report as a finding a departure the repo's `CLAUDE.md` records against a rule line.
-- Don't fix or work around something broken.
+- List a refactor that rests on an open question under **Next**.
+- Check every rule.
+- When the repo's `CLAUDE.md` records a departure against a rule line, count it as the repo's ruling and leave it out of the findings.
 
 ## Glossary
 

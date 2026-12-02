@@ -14,10 +14,7 @@ description: Draws file trees, flowcharts and Gantt charts in a text fence for a
 - Draw a Gantt chart for one call's sequence: one row per step, the entry point first, a call under its caller's bar, a repeat as a second bar; width shows duration only when measured: [references/gantt.txt](references/gantt.txt)
 - Draw a tree for files and structure, with real names.
 - Mark the change `← changed`.
-
-### Don't
-
-- Don't draw a chart the user did not ask for.
+- Draw a chart when the user asks for one.
 
 ## Glossary
 

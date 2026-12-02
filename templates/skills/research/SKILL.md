@@ -25,12 +25,9 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Run on Opus 5.5 with `--effort ultracode`, so the agents of step 2 run as one workflow.
 - Name the source of every finding.
 - Keep the document to current findings; history stays in the PR.
-
-## Don't
-
-- Don't file a ticket or edit one.
-- Don't write a finding that failed validation into the document.
-- Don't run an agent on a finding without its source.
+- End the session at the research document: tickets stay with planning.
+- Write into the document only findings that passed validation.
+- Run an agent on a finding only with its source.
 
 ## Glossary
 

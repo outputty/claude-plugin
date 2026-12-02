@@ -4,7 +4,7 @@ Fill the angle-bracket parts, then hand it over whole.
 
 You own this review. Report the Standards axis of the diff `<diff command>`, commits `<commit list>`.
 
-Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Edit nothing, run no test, start no subagent and do not invoke `/review`.
+Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Work read-only and alone: your output is your report.
 
 Standards sources, read whole: `<the paths listed in sources.txt>`.
 

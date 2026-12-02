@@ -7,7 +7,9 @@ import { renderFinding, summarizeWork } from "./work-summary.mjs";
 export function postReport(findings, letter, plan = [], stepsTaken = [], first = 1) {
   const blocks = findings.map((finding, index) => renderFinding(finding, letter + (first + index)));
   const planLines = plan.map((item, index) => "P" + (index + 1) + " plan: " + firstSentence(item.claim));
+  const halted = findings.some((finding) => finding.axis === "principles");
   const title =
+    (halted ? "HALT - " : "") +
     findings.length +
     " finding" +
     (findings.length === 1 ? "" : "s") +
@@ -16,12 +18,18 @@ export function postReport(findings, letter, plan = [], stepsTaken = [], first =
     " plan finding" +
     (plan.length === 1 ? "" : "s");
   const steps = [];
-  if (findings.length > 0)
+  if (halted)
+    steps.push(
+      "HALT: a finding breaks principles.md. Pause the ticket, send it back to planning with the finding as its Why, and return `HALT <n>` to the coordinator; planning returns it ready once the principle is settled.",
+    );
+  if (findings.length > 0 && !halted)
     steps.push(
       "Address every finding: a fix commit, or settle.mjs reply with one pointer, never close one. Then start a recheck at round 1.",
     );
   if (plan.length > 0)
-    steps.push("File each P<n> as a needs-planning ticket per the tracker skill and start its own plan session.");
+    steps.push(
+      "Amend the ticket for each P<n> that serves its goal, or defer it to a ready ticket per the tracker skill.",
+    );
   if (steps.length === 0) steps.push("Nothing to address. Go on.");
   const stepLines = stepsTaken.length ? ["Steps taken:", ...renderSteps(stepsTaken)] : [];
   return [title, summarizeWork(findings), ...blocks, ...planLines, ...stepLines, "Next: " + steps.join(" ")].join("\n");

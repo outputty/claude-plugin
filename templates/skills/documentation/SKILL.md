@@ -15,11 +15,8 @@ description: 'Writes, rewrites or simplifies a README or doc, de-slops one, and 
 - Give each env var or flag its own bullet, naming its default and whether it is required.
 - Keep in-repo links relative, and move depth that outgrows a section to its own doc, linked once.
 - Draw a picture for three or more interacting parts, a flow across a boundary, a state machine or a decision tree, as inline Mermaid in Markdown, or a committed SVG only in `README.md` or a PR body, validated with an XML parser before commit.
-
-### Don't
-
-- Don't prefix a command with `$ `, and don't put its output in the fence.
-- Don't draw a picture for linear steps; use a numbered list.
+- Show a command bare, without a `$ ` prefix, and keep its output outside its fence.
+- Use a numbered list for linear steps.
 
 ## Diátaxis kinds
 
@@ -34,11 +31,8 @@ description: 'Writes, rewrites or simplifies a README or doc, de-slops one, and 
 - Re-run the compass the moment writing feels hard.
 - Treat a README as a docs set in one file: the quickstart is its tutorial, each capability heading a how-to guide, the API reference is reference, Core Concepts is explanation.
 - Draft a README against `~/.claude/readme-template.md`, dropping a section the project has nothing for.
-
-### Don't
-
-- Don't classify by topic or difficulty.
-- Don't merge a tutorial and a how-to guide.
+- Classify a doc by the reader's need alone.
+- Keep a tutorial and a how-to guide as two docs.
 
 ## De-slop
 
@@ -51,11 +45,8 @@ description: 'Writes, rewrites or simplifies a README or doc, de-slops one, and 
 - Move a sentence in the wrong kind to its home, leaving a link in its place.
 - Run every `<!-- compiles -->` example in the project's own runner before it ships, and fix the example or the claim it backs when one fails.
 - Cut every claim true of a dozen other projects, mannered filler, and every sentence a code example already shows.
-
-### Don't
-
-- Don't write a claim with no code behind it.
-- Don't delete a section that has no home in the spine; ask the user.
+- Write only claims that have code behind them.
+- When a section has no home in the spine, ask the user before deleting it.
 
 ## Growing a docs set
 
@@ -63,10 +54,7 @@ description: 'Writes, rewrites or simplifies a README or doc, de-slops one, and 
 
 - Work bottom-up: take the page in front of you, judge one small piece against the need it serves, make the one improvement, publish, repeat.
 - Check accuracy, completeness and consistency first, then judge flow and fit by reading the page as its reader.
-
-### Don't
-
-- Don't scaffold empty sections or tear down to restart.
+- Add a section when its content exists, and revise the docs that exist to change direction.
 
 ## Diátaxis source
 
@@ -83,7 +71,7 @@ Copy this checklist and tick each item against the file or section:
 - [ ] It follows its kind's template.
 - [ ] Every `<!-- compiles -->` example ran in the project's runner.
 - [ ] Every claim has code behind it.
-- [ ] No Don't line above applies to it.
+- [ ] Every Do line above that applies to it is met.
 
 ## Glossary
 

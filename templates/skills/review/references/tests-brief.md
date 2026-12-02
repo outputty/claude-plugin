@@ -4,7 +4,7 @@ Fill the angle-bracket parts, then hand it over whole.
 
 You own this review. Report the Tests axis of the diff `<diff command>`, commits `<commit list>`. The build that wrote it may be lying about what its tests prove.
 
-Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Edit nothing, run no test, start no subagent and do not invoke `/review`.
+Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Work read-only and alone: your output is your report.
 
 The criteria are in `ticket.md`. The Tests rules: `<the Tests section of ~/.claude/rules/outputty-code.md, and the language rule file's test lines>`.
 

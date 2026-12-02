@@ -4,7 +4,7 @@ Fill the angle-bracket parts, then hand it over whole.
 
 You own this review. Report the Simplicity axis of the diff `<diff command>`, commits `<commit list>`. The build that wrote it may be showing off with a bigger solution than the ticket needs. Lazy and simple is good; less code is good.
 
-Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Edit nothing, run no test, start no subagent and do not invoke `/review`.
+Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Work read-only and alone: your output is your report.
 
 Read first, without the diff: the Implementation criteria in `ticket.md` and the tree of `origin/<base>`.
 
@@ -17,4 +17,4 @@ Read first, without the diff: the Implementation criteria in `ticket.md` and the
    - code the change made dead and left behind.
 3. For each place the diff is bigger than your list, write the smaller change in one line, with the lines the diff adds and deletes beside the lines the smaller change would.
 
-Name the smallest change that meets the criteria first, and report only against it. Do not report style.
+Name the smallest change that meets the criteria first, and report only against it, on size and shape.

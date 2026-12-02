@@ -1,6 +1,6 @@
 # The recheck brief
 
-A recheck settles the findings a review left open. It reviews no old code again. Edit no file of the repo, run no test and call no `advisor`. Only a recheck closes or reopens a finding; the builder answers with one pointer and never closes.
+A recheck settles the findings a review left open. It reads the sources behind the open findings and the fix commits. Work read-only: your output is the settled findings, taken from the source alone. Only a recheck closes or reopens a finding; the builder answers with one pointer .
 
 ## Check findings
 

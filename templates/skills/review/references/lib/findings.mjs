@@ -34,9 +34,14 @@ export function hasNewWord(state, head) {
   return openFindings(state).some((finding) => finding.replied);
 }
 
-export function decideVerdict(open, changed) {
+/** True for a finding that breaks principles.md, which no fix by the builder settles. */
+export const isPrinciples = (finding) => finding.axis === "principles";
+
+export function decideVerdict(open, changed, halted = false) {
   // Nothing is open, so the review is done.
   if (open === 0) return "clean";
+  // An open principles finding with no word since stops the build: only planning settles it, so no recheck would read anything new.
+  if (halted && !changed) return "halt";
   // No fix and no answer since the last round, so a recheck would read what it already read.
   if (!changed) return "idle";
   return "open";
@@ -44,6 +49,8 @@ export function decideVerdict(open, changed) {
 
 /** What the build does for a verdict. */
 export function nextStep(verdict, open, round) {
+  if (verdict === "halt")
+    return "HALT: a finding breaks principles.md. Pause the ticket and send it back to planning; planning returns it ready once the principle is settled.";
   if (verdict === "clean") return "Every finding is closed. Go on.";
   if (verdict === "idle")
     return (
@@ -62,7 +69,8 @@ export function describeFinding(finding) {
 
 export function renderStatus(state, head, round) {
   const open = openFindings(state).length;
-  const verdict = decideVerdict(open, hasNewWord(state, head));
+  const halted = openFindings(state).some(isPrinciples);
+  const verdict = decideVerdict(open, hasNewWord(state, head), halted);
   const title = "Findings: " + state.findings.length + " in all, " + open + " open, verdict " + verdict;
   return {
     verdict,

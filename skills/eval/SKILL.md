@@ -13,7 +13,7 @@ Input: a plugin's instruction file, and a change to one of its sections or the r
 Copy this checklist into your first reply and tick each item as it lands:
 
 - [ ] 1. List the file's sections. For each line of the section in hand, write the exact output it asks for, such as "a Gantt chart: rows of `█` bars", and a check that looks for that output alone. Find its cases under `evals/<file>/<section>/`; when a line has none, write one in the shape of [references/case.md](references/case.md).
-- [ ] 2. Add a base worktree at `HEAD` with `git worktree add --detach`, and one candidate worktree per change. A candidate changes one section of the base and nothing else.
+- [ ] 2. Add a base worktree at `HEAD` with `git worktree add --detach`, and one candidate worktree per change. A candidate changes one section of the base.
 - [ ] 3. Add a second worktree identical to the base and run it as a candidate in every round: the gap between the two is the noise.
 - [ ] 4. Run `${CLAUDE_SKILL_DIR}/scripts/round.sh <out-dir> <section> 3 <base> <candidate>...` in the background and wait for its notice. Use `all` in place of the section for every case.
 - [ ] 5. To measure the user's skills and rules too, build each version first: `${CLAUDE_SKILL_DIR}/scripts/compose.sh ~/.claude/skills ~/.claude/rules <version-dir>` makes one plugin of the plugin skills, style, hook and every `outputty-*` skill and rule, with the skills' cases gathered under `evals/`. Pass the `<version-dir>`s to `round.sh`.
@@ -24,23 +24,20 @@ Copy this checklist into your first reply and tick each item as it lands:
 
 ## Do
 
-- Write a case as small as the behaviour allows: paste the code it needs into the prompt and grant no tools, unless the behaviour is how tools are used.
+- Write a case as small as the behaviour allows: paste the code it needs into the prompt and grant the tools only when the behaviour is how tools are used.
 - Name every grader `<section>-<check>`, and tag every case with each section its graders check.
 - Seed a case that needs a repo with `evals/fixture.sh`, linked into the case folder.
-- Run the base and every candidate in the same round. Never compare with a round run earlier.
+- Run the base and every candidate in the same round, and compare within that round.
 - Measure a file the plugin does not load itself, such as a rule file `init` installs, by adding it to the `SessionStart` hook's `cat` in the base and every candidate alike, uncommitted.
-- Rewrite a grader that passes or fails in every run of every version: it measures nothing.
-- Check the exact form a line asks for with a `regex` or `tool_used` grader wherever the form allows; keep an `llm` grader for what no pattern can name. A check that any acceptable-looking reply passes guards nothing.
+- Rewrite a grader that passes or fails in every run of every version, because it measures nothing.
+- Check the exact form a line asks for with a `regex` or `tool_used` grader wherever the form allows; keep an `llm` grader for what no pattern can name.
 - Draft a pattern with [scripts/try-pattern.mjs](scripts/try-pattern.mjs) on runs saved from earlier rounds, and run [scripts/check-graders.mjs](scripts/check-graders.mjs) before a round: rewrite a check that passes a reply missing its form or fails one that has it.
 - Before keeping a cut, run the starting version beside the base on that section's cases: a behaviour the starting version shows and the base lost is a regression, whatever the score says.
 - Treat a cut no case reaches as untested: measure its tokens only, and name it to the user.
 - Run the blank arm, `--ablation with-without`, once per section whose value against no plugin at all is in question.
-
-## Don't
-
-- Don't change two sections in one candidate.
-- Don't name a project's code, data or domain in a case, and don't use the fixture's domain in the file under test.
-- Don't write a candidate longer than the text it replaces; a wording that raises the score says it in fewer words.
+- Change one section per candidate.
+- Write a case in generic terms, and give the file under test a domain other than the fixture's.
+- Write a candidate shorter than the text it replaces: a wording that raises the score says it in fewer words.
 
 ## Glossary
 

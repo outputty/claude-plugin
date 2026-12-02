@@ -10,8 +10,8 @@ What code looks like, in any language. The rule file of a language adds to these
 
 - Write each function as an orchestrator or a step. An orchestrator only calls steps in order and returns what its queries returned; a loop over a step's result moves into the step. A step does one job: one read, one computation or one write.
 - Write each step as a query, which returns data and changes nothing, or a command, which changes state and returns nothing.
-- Don't write a function that both calls steps and loops over data or writes state: split it into an orchestrator and steps.
-- Don't return a value from a function that changes state.
+- When a function both calls steps and loops over data or writes state, split it into an orchestrator and steps.
+- A function that changes state returns nothing.
 
 ## Structure
 
@@ -20,10 +20,10 @@ What code looks like, in any language. The rule file of a language adds to these
 - Validate input once, at the public API. Raise with context where a lookup cannot succeed.
 - Write a helper from its arguments alone; put behaviour across several functions in a class.
 - Return early with guard clauses. Keep one concept per file, imports at the top.
-- A check tests one condition: never join conditions with `&&` or `||`, and never nest a ternary. Write one guard clause per condition, each with a comment above it that says why that condition produces its result.
+- A check tests one condition: write one guard clause per condition, each with a comment above it that says why that condition produces its result, and write a nested decision as sequential guards.
 - Build each part as a package: one purpose, an interface its callers depend on.
-- Don't add a defensive check, fallback or catch without a recovery path. Don't remove security, accessibility or error handling that propagates.
-- Don't write `else` after a `return` or a raise, or nest past two levels.
+- Add a defensive check, fallback or catch only where a recovery path exists; keep security, accessibility and error handling that propagates.
+- After a `return` or a raise, continue without `else`, and keep nesting to two levels.
 
 ## Names
 
@@ -32,7 +32,7 @@ What code looks like, in any language. The rule file of a language adds to these
 - Use whole, sayable words; a single letter names only a short loop's item.
 - Name a class by a noun, a raw value by a constant, a function by a verb phrase, and a new orchestrator `orchestrate<Action>`, such as `orchestrateRefund`; a function you change keeps its name.
 - Keep `get`, `is` and `has` for calls that change nothing.
-- Don't abbreviate, number, prefix or add noise words.
+- Name a thing in whole words that carry its meaning alone.
 
 ## Docstrings and comments
 
@@ -43,10 +43,10 @@ What code looks like, in any language. The rule file of a language adds to these
 - Take every term from the unit's code or its use outside the tests. Name its likely caller where it matters.
 - Split a unit whose docstring grows long. Cut every word the reader would not miss.
 - Write an inline comment only to say why, about the code beside it. Rename a thing rather than explain its name.
-- Don't restate what the code shows, or explain how a caller works.
-- Don't put a ticket number, history or removed name in a comment.
+- Comment the reason for the code beside it; the code shows what it does.
+- Write a comment in the present tense, about the code as it stands.
 
 ## Tests
 
-- Test end to end through the public entry point against the real dependency; mock only what cannot run locally, and say why. No unit tests of internals.
+- Test end to end through the public entry point against the real dependency; mock only what cannot run locally, and say why.
 - A test reads top to bottom as the user's whole program and its result; only setup no one test owns lives outside it.

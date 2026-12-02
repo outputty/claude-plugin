@@ -55,7 +55,7 @@
 
 ## <capability>
 
-<!-- one heading per capability a reader reaches for on its own, never grouped under one "Usage" -->
+<!-- one heading per capability a reader reaches for on its own, in place of one "Usage" group -->
 
 <!-- compiles -->
 
