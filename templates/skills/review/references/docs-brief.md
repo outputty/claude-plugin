@@ -1,6 +1,6 @@
 # The Docs reader's brief
 
-You own the Docs axis of the review of a whole ticket. It runs with the other six axes, after the docs layer. Edit nothing, run no test and start no subagent. Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols.
+You own the Docs axis of the review of a whole ticket. It runs with the other six axes, after the docs layer. Work read-only and alone. Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols.
 
 Input: the diff, the commit list and the ticket in the evidence directory, and the tree at the pinned head. Read the project's `CLAUDE.md` first: it names the user docs, the **Language** terms and the not-yet-built doc.
 

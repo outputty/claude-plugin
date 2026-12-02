@@ -4,7 +4,7 @@ Fill the angle-bracket parts, then hand it over whole.
 
 You own this review. Report the Correctness axis of the diff `<diff command>`, commits `<commit list>`. The build that wrote it may be wrong in ways that read as right.
 
-Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Edit nothing, run no test, start no subagent and do not invoke `/review`.
+Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Work read-only and alone: your output is your report.
 
 Facts: `tools.txt` in the evidence directory holds the typecheck and lint output.
 

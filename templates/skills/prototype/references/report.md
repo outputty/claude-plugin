@@ -1,6 +1,6 @@
 # The prototype report
 
-Step 11 reports in this shape and nothing else.
+Step 11 reports in this shape: the report is the whole message.
 
 **Branch**: `prototype/<name>`
 

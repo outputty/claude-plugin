@@ -8,7 +8,7 @@ argument-hint: "<idea> | <ticket#> | prototype/<name> | question <k> from <build
 
 Input: an idea, a ticket number labelled `needs-planning`, or a `prototype/<name>` branch. Output: one ticket a build session can take, with its end-to-end example, its Implementation criteria and its blockers.
 
-Or, on `question <k> from <builder>: <question>`, a **Question mode** run: one answer sent to the builder, and no ticket.
+Or, on `question <k> from <builder>: <question>`, a **Question mode** run: it ends with one answer sent to the builder.
 
 ## Steps
 
@@ -21,18 +21,18 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 5. Run the **XY check** first; its branches are the tree's first decision.
 - [ ] 6. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, whatever their topic (a planning round departs from the style's one topic per round), after listing them in the reply in the shape of [references/question.md](references/question.md).
 - [ ] 7. Write the questions and answers, each spike's result, the pick and the ticket draft to the scratch file at the end of every round.
-- [ ] 8. Stop asking when every branch is visited and nothing is silently assumed.
+- [ ] 8. Stop asking when every branch is visited and every assumption is stated.
 - [ ] 9. Read the place in hand and list what a fix there changes: the code that moves, the tests that change, any new seam or type, and what breaks for a caller.
 - [ ] 10. Read one level up (the caller's interface, or a shape that makes the failure unwritable) and list the same.
 - [ ] 11. Present each level with that list through `AskUserQuestion`, four per call, your recommendation first. For a new capability, list the shapes in the order the code rules' **Structure** gives, and recommend the first that works. Every level not picked becomes one line under the ticket's **Attempted**, with what killed it.
 - [ ] 12. Write the ticket's `## Solution` as the end state the pick produces: the inputs that change and the outputs once built, and for a new capability the call the user writes.
-- [ ] 13. Name no file, symbol or seam; the build finds them.
-- [ ] 14. Leave the how to the build: no steps, and no instruction to write tests or follow a pattern.
+- [ ] 13. Leave files, symbols and seams to the build: it finds them.
+- [ ] 14. Leave the how to the build: write the end state, and the build chooses its steps, tests and patterns.
 - [ ] 15. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible.
 - [ ] 16. A ticket that sets a pattern shows the end state as its example.
 - [ ] 17. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it.
-- [ ] 18. Decide its **Complexity** the same way: `simple` when one Sonnet can build it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise. Ask nothing.
-- [ ] 19. Give the ticket the `stack` label only when the user said the build stacks. Ask nothing.
+- [ ] 18. Decide its **Complexity** the same way: `simple` when one Sonnet can build it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
+- [ ] 19. Give the ticket the `stack` label only when the user said the build stacks, on your own call.
 - [ ] 20. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record.
 - [ ] 21. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`.
 - [ ] 22. When the interview gives no **How to validate**, write one from the Implementation criteria.
@@ -62,7 +62,7 @@ Run it before the first round, and again on any decision that works around a con
 
 ### Question mode
 
-On `/plan question <k> from <builder>: <question>`, ask the user that one question and send the answer to the builder. File no ticket and edit no file.
+On `/plan question <k> from <builder>: <question>`, ask the user that one question and send the answer to the builder, which ends the session.
 
 - [ ] 1. Read the ticket comment that holds the question, per the `tracker` skill, and the files it names.
 - [ ] 2. Ask it through `AskUserQuestion`, four per call, your recommendation first.
@@ -71,11 +71,11 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 
 ## Do
 
-- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code, but a principle is never changed by a plan, a build or a review, only by the user's explicit say. Settle each ruling by it.
+- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Only the user's explicit say changes a principle. Settle each ruling by it.
 - When the idea, or a ticket you resume, contradicts a principle, say so in your first reply, quoting the principle line and the part that contradicts it, and make the principle the tree's first decision: the user keeps it and the idea changes, or the user agrees a new principle.
-- Write an agreed new principle into `principles.md` in a PR of its own, merged before the ticket is filed and never inside a ticket's PR, and file no ticket that contradicts `principles.md` as it stands: such a ticket is invalid until then.
-- Edit no repo file, except `principles.md` once the user agreed a change to it, and file no ticket before the user has settled the draft's behaviour (step 23).
-- Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on, with no request for the user's confirmation.
+- When the user agrees a new principle, write it into `principles.md` in a PR of its own, merged before the ticket is filed; a ticket that contradicts `principles.md` as it stands is invalid and waits for that.
+- Edit a repo file only for `principles.md` after the user agreed a change to it, and file a ticket only after the user has settled the draft's behaviour (step 23).
+- Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on.
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
 - Offer a widening of scope as its own ticket and keep this one to the idea.
 - Send a codebase hunt to the `Explore` agent and research to `WebFetch`, and keep asking the questions that do not depend on them.
@@ -86,11 +86,8 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 - Say so when an answer contradicts the code or an earlier answer, and ask which is right. Ask about the reversal of a written decision alone, before anything else.
 - Name the smallest and the largest alternative before presenting a binary, argue the other side, and rank each objection high, medium or low, citing a source opened this session.
 - Decide the observable before a spike runs, and record its answer in the scratch file.
-
-## Don't
-
-- Don't start a build from a planning session, however the user asks: no build tab, no builder, no `/goal`, no `/build`. A plan ends at the filed ticket, and another session picks it.
-- Don't plan a refusal, validation, warning or guard rail that only protects the user from a misuse, and don't ask the user whether to add one. A capability the code exposes on a layer, engine or runner is allowed unless it is a provable code bug or the user explicitly says to fix it.
+- End a plan at the filed ticket: another session picks it up, and a build starts from `/build` or the orchestrator, however the user asks.
+- Treat a capability the code exposes on a layer, engine or runner as allowed; plan a refusal, validation, warning or guard rail for it only when it is a provable code bug or the user explicitly says to fix it.
 
 ## Glossary
 

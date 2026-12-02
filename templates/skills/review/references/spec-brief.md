@@ -4,7 +4,7 @@ Fill the angle-bracket parts, then hand it over whole.
 
 You own this review. Report the Spec axis of the diff `<diff command>`, commits `<commit list>`.
 
-Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Edit nothing, run no test, start no subagent and do not invoke `/review`.
+Load the `LSP` tool with ToolSearch `select:LSP` and use it for definitions, references and symbols. Work read-only and alone: your output is your report.
 
 The spec is `ticket.md` in the evidence directory: its Implementation criteria and its Assumptions. Lines the caller passed replace it: `<the path or the lines the caller passed>`.
 
@@ -15,4 +15,4 @@ The spec is `ticket.md` in the evidence directory: its Implementation criteria a
 
 5. Read the `Amended:` and `Deferred:` lines of the PR and the ticket's comments. A criterion the build removed from the ticket is a finding when the ticket's Problem is no longer solved without it; one moved to the ticket it names, with the Problem still solved, is not.
 
-Do not judge style or design here. A finding is a criterion that is missing, partial or wrong, or a behaviour nobody asked for, each with the quoted spec line beside the quoted code line.
+Judge against the spec alone here: a finding is a criterion that is missing, partial or wrong, or a behaviour nobody asked for, each with the quoted spec line beside the quoted code line.

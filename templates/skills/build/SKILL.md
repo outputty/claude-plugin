@@ -6,7 +6,7 @@ argument-hint: "<number> [<number>...]"
 
 # build
 
-`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: it writes no code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill and starts its own review subagents.
+`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: the ticket agents write the code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill and starts its own review subagents.
 
 ## Steps
 
@@ -22,10 +22,10 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 8. With no buildable ticket left, wait for the plan session's `ANSWER` or its filed ticket, and list again.
 - [ ] 9. Run `feed.mjs tail` under the `Monitor` tool and say each line it prints in one line.
 - [ ] 10. When a line names a report, print that file whole and unshortened, at 0 findings too, so the user sees the work left, each change with its link, its code and its test.
-- [ ] 11. When the agent returns `HALT <n>`, merge nothing and take the next buildable ticket: its plan session returns it `ready`. When the agent returns anything else, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
+- [ ] 11. When the agent returns `HALT <n>`, take the next buildable ticket: its plan session returns it `ready`. When the agent returns anything else, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
 - [ ] 12. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`. A `stack` ticket sends one `READY` for its top PR and merges the stack from it.
 - [ ] 13. With no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt.
-- [ ] 14. Check that each ticket the agent returned as `Deferred:` is `ready`, file its remaining ideas and distractions as `needs-planning` tickets per the `tracker` skill with no plan session, say each in one line, and follow none of them.
+- [ ] 14. Check that each ticket the agent returned as `Deferred:` is `ready`, file its remaining ideas and distractions as `needs-planning` tickets per the `tracker` skill with no plan session, say each in one line and leave each to its own planning.
 - [ ] 15. Add the ledger line: `ledger.mjs add <n> "<what it delivered, one line>" --feature <branch>`.
 - [ ] 16. Reconcile every ticket of the session, not only this one: `reconcile.mjs --feature <branch> --tickets <every ticket you started> --fix` closes each ticket whose PR merged and gives a verdict for the rest.
 - [ ] 17. Act on each verdict without asking, and say it in one line.
@@ -40,25 +40,21 @@ The user steers with `SendMessage` to `ticket-agent-<n>`; when the running agent
 ### Under a /goal
 
 - When the user reverses a decision that the goal text still states, say the conflict in one line and ask them to run `/goal clear`.
-- After two stop-hook turns with no new input, say once what you wait on, then end each turn with no text.
+- After two stop-hook turns with no new input, say once what you wait on, then end each turn silently.
 - When the goal text has no branch that lets a turn end on an open question, say so in the first reply and give the goal line from the `tracker` skill to set instead.
 
 ## Do
 
-- Run the build's exact steps with its scripts, never by hand, as `node ~/.claude/skills/outputty-build/references/<script>`: `references/ledger.mjs`, `references/reconcile.mjs`, `references/feed.mjs` and `references/layer.mjs`.
-- Leave `references/checks.mjs`, `references/drift.mjs` and `references/cleanup.mjs` to the ticket agent. The ticket and board commands are the `tracker` skill's scripts.
+- Run the build's steps with its scripts as `node ~/.claude/skills/outputty-build/references/<script>`: `references/ledger.mjs`, `references/reconcile.mjs`, `references/feed.mjs` and `references/layer.mjs`.
+- Leave `references/checks.mjs`, `references/drift.mjs` and `references/cleanup.mjs` to the ticket agent; the ticket and board commands are the `tracker` skill's scripts.
 - Act on a reconcile verdict by its kind: merge an open PR when a go-ahead is in force, send a claimed ticket with no PR back to planning or release it, reopen a ticket closed with no merged PR, write a missing ledger line.
-- When the user corrects the build in a way that matches a plan session this build started, send it there with `herdr agent prompt <plan agent> "<the correction>"`; send nothing to a plan session otherwise.
+- When the user corrects the build in a way that matches a plan session this build started, send it there with `herdr agent prompt <plan agent> "<the correction>"`; any other correction stays with the build.
 - Per step 11, merge each ticket's PR into the feature branch as soon as its last recheck says `clean`.
-- A ticket that starts after a merge starts from the feature branch as merged or from its **Base**; a ticket running in parallel rebases onto the feature branch before its last recheck.
-- Never start a ticket from another ticket's open PR, and never stack PRs of different tickets.
+- Start each ticket from the feature branch as merged or from its **Base**, and keep the PRs of different tickets apart; a ticket running in parallel rebases onto the feature branch before its last recheck.
 - Keep your context small: hold the feed and the ledger, and compact with `/compact drop the work of ticket <n>` when it grows.
-
-## Don't
-
-- Don't edit a file, build a layer or review a PR yourself: the ticket agent does.
-- Don't wait for, read or follow a plan session after it starts, except when no ticket is buildable: then wait as step 8 says.
-- Don't merge into `main`: only the user, or the orchestrator on the user's "merge everything", merges a feature branch.
+- Leave every edit, layer and review to the ticket agent; you coordinate.
+- After a plan session starts, leave it alone except when no ticket is buildable: then wait as step 8 says.
+- Merge into `main` only when the user, or the orchestrator on the user's "merge everything", does; you merge into feature branches.
 
 ## Glossary
 

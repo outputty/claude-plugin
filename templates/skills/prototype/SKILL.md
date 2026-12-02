@@ -25,7 +25,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 11. On the user's yes, run one trial fork per pattern, each judged on that observable.
 - [ ] 12. Commit first, then start each fork with `isolation: "worktree"`: its own worktree from the last commit.
 - [ ] 13. Cherry-pick the winning trial's commit from the branch its result names, and remove every fork's worktree. Without a yes, copy the simpler pattern.
-- [ ] 14. A choice the nearest code or the diff size already settles is no judgement call; try nothing else.
+- [ ] 14. A choice the nearest code or the diff size already settles is no judgement call: take that choice.
 - [ ] 15. Stub a test still failing after two attempts.
 - [ ] 16. Run the end-to-end example, the user's or the ticket's, on the branch, and keep its real output. A UI change starts the dev or preview server with `--host 0.0.0.0` and prints its LAN URL.
 - [ ] 17. Commit everything, publish the branch with `git push -u origin prototype/<name>`, and list the stubs it added with `git diff origin/main...HEAD | grep '^+.*TODO: stub'`, which prints nothing when none is left.
@@ -39,13 +39,10 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Stub a concept the repo lacks: hard-code or fake the smallest thing that makes its test pass, and mark that line exactly `TODO: stub - <what the build must design>`.
 - Take the shortest diff that passes the tests.
 - Commit only on `prototype/<name>`, the tests included as real tests.
-
-## Don't
-
-- Don't invent a seam, type, abstraction or dependency.
-- Don't refactor, rename or clean up.
-- Don't open a PR, or edit a ticket body beyond its **Base** line.
-- Don't run lint, typecheck, review or docs, publish a build-story artifact, or call `advisor`.
+- Use the seams, types, abstractions and dependencies the repo already has; a concept it lacks is a stub.
+- Change only what the tests need, leaving the rest of the code as it is.
+- End at the pushed `prototype/<name>` branch; the ticket's **Base** line is the only ticket edit.
+- Run the tests alone: lint, typecheck, review, docs, the build-story artifact and `advisor` belong to the build.
 
 ## Glossary
 

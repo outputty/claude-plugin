@@ -24,34 +24,14 @@ description: TypeScript and Node traps and fixes - types that check fast, oxlint
 - Back every `tsc` refusal with a run-time check that gives the same message: [references/do-runtime-twin.ts](references/do-runtime-twin.ts)
 - Measure with `tsc --extendedDiagnostics --checkers 1`.
 
-### Don't
-
-- Don't pass an accumulated registry type into builder types that never read it: [references/dont-registry-in-builder.ts](references/dont-registry-in-builder.ts)
-- Don't type a callback's return as the full builder type: [references/dont-callback-returns-builder.ts](references/dont-callback-returns-builder.ts)
-- Don't return a new builder type from a method to record a fact: [references/dont-new-builder-per-fact.ts](references/dont-new-builder-per-fact.ts)
-- Don't export a generic class as the public type: [references/dont-public-generic-class.ts](references/dont-public-generic-class.ts)
-- Don't add a class type parameter only to validate a literal: [references/dont-literal-class-parameter.ts](references/dont-literal-class-parameter.ts)
-- Don't use the polymorphic `this` type in builder methods: [references/dont-polymorphic-this.ts](references/dont-polymorphic-this.ts)
-- Don't write an anonymous object type that references an outer type parameter inside a generic member: [references/dont-anonymous-object-type.ts](references/dont-anonymous-object-type.ts)
-- Don't compare each new entry against every earlier entry at the type level: [references/dont-compare-all-entries.ts](references/dont-compare-all-entries.ts)
-- Don't look up a declaration-merged registry on every chained call: [references/dont-merged-registry-per-call.ts](references/dont-merged-registry-per-call.ts)
-- Don't add a phantom property for a fact the run time also holds.
-
 ## oxlint
 
 ### Do
 
-- Put an import boundary or a banned module in the linter's config, not in prose.
+- Put an import boundary or a banned module in the linter's config.
 - Ban a Node builtin with both forms: [references/oxlint-node-group.json](references/oxlint-node-group.json)
 - Use `import/no-nodejs-modules` with `{ allow: [...] }` to allow named builtins.
 - Carve an exception with `excludeFiles` on one broad override.
-
-### Don't
-
-- Don't write `node:*` alone in a `no-restricted-imports` group.
-- Don't carve an exception with two overrides on the same files.
-- Don't reach for `no-restricted-syntax`.
-- Don't rely on `no-extend-native` to catch `class X extends Function`.
 
 ## Bun versus Node
 
@@ -61,25 +41,16 @@ description: TypeScript and Node traps and fixes - types that check fast, oxlint
 - Measure memory under Bun with `bun:jsc`'s `heapStats()` and `memoryUsage()`.
 - Use `AsyncLocalStorage` under Bun.
 
-### Don't
-
-- Don't use `node:async_hooks` hooks or `PerformanceObserver('gc')` under Bun.
-
 ## Node HTTP
 
 ### Do
 
 - Bridge a fetch handler to Node with `Readable.toWeb(req)` as the `Request` body and `res.write()` per response frame: [references/streaming-bridge.ts](references/streaming-bridge.ts)
-- Stream both ways over one `fetch`, with no SSE or WebSocket.
+- Stream both ways over one `fetch`.
 - Feed a duplex probe's body before awaiting its `fetch`.
 - Use `JSON.stringify` and `JSON.parse` for plain row chunks.
 - Impose your own body limit.
 - Count the server's `connection` events before blaming connection churn.
-
-### Don't
-
-- Don't buffer `req` and end with `res.end(await response.arrayBuffer())`.
-- Don't use `node:v8` structured-clone serialize for row chunks.
 
 ## node:cluster
 
@@ -90,14 +61,8 @@ description: TypeScript and Node traps and fixes - types that check fast, oxlint
 - Keep per-stream state in the connection.
 - Call `listen(0)` in each worker for the one shared port.
 - Size the chunk before choosing structured clone or loopback HTTP and JSON.
-- Resolve a `.ts` worker's runtime imports without tsconfig `paths`.
-
-### Don't
-
-- Don't put a top-level side effect in a worker's entry module.
-- Don't build a distributor or a per-consumer queue.
-- Don't call `worker.process.unref()` to release the shared server handle.
-- Don't use an aliased runtime import in a worker.
+- Resolve a `.ts` worker's runtime imports by relative path.
+- Run a worker's side effects inside a function its entry module calls.
 
 ## Standard Schema and TypeBox
 
@@ -108,11 +73,6 @@ description: TypeScript and Node traps and fixes - types that check fast, oxlint
 - Search the installed TypeBox package for `~standard`.
 - Pass a TypeBox `TSchema` straight through as `jsonSchema.output()`.
 - Walk the schema's own `properties` to recover path segments from `instancePath`.
-
-### Don't
-
-- Don't trust an adoption claim.
-- Don't `split("/")` an `instancePath`.
 
 ## Glossary
 

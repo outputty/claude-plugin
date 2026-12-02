@@ -13,11 +13,7 @@ description: tsup build traps and fixes. Use when building a package with tsup.
 - Prove a package is absent from an entry: copy `dist` and `package.json` into a directory with no `node_modules`, run the entry, and control with an entry that must fail.
 - Type a published parameter with `node:` type-only imports.
 - Search a downstream resolution failure for the bare name of a `node:` import.
-
-## Don't
-
-- Don't use `Parameters<>` off an untyped optional package in a `.d.ts`.
-- Don't rely on `skipLibCheck: true` to pass a consumer's strict check.
+- Type a published parameter by name, or through `Parameters<>` of a typed package, and read a consumer's strict check with `skipLibCheck: false`.
 
 ## Glossary
 

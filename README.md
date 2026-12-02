@@ -36,10 +36,10 @@ sequenceDiagram
     O->>U: merged
 ```
 
-Each lane but the last is a session. The last is the PR on GitHub, which holds the code and nothing of the review.
+Each lane but the last is a session. The last is the PR on GitHub, which holds the code, while the review lives in `tmp/review-<pr>.json`.
 
 - `/research` and `/prototype` run in their own tabs. `/research` ends in a document that `/plan` reads, and `/prototype` ends in a branch that `/plan` reads.
-- `/plan` files tickets that state the why and the end state, never the how.
+- `/plan` files tickets that state the why and the end state, and leave the how to the build.
 - `/dream` turns friction in past sessions into measured edits to the skills, rules and `CLAUDE.md`.
 
 ## Install
@@ -113,8 +113,8 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 - Blocked, the ticket agent calls the advisor and cuts the ticket: the part that can ship ships, the rest is deferred to a `ready` ticket, and the original ticket is edited to what shipped. When nothing can ship, it halts the ticket, pushes the work, comments the state, labels it `needs-planning` and starts a plan session for it. The coordinator then takes the next ticket, and waits for a plan session only when no ticket is buildable.
 - Ideas and distractions that come up while it builds, mine or its own, are filed as `needs-planning` tickets with no plan session. A plan session starts for a ticket that contradicts `principles.md`, and for a ticket the review halted.
 - A ticket labelled `stack` gets one PR per layer instead.
-- Where I allowed merging, each ticket's PR merges into the feature branch as soon as its review is clean, before the next ticket starts; a ticket never branches from another ticket's open PR, and PRs of different tickets never stack. A ticket can be as large as it needs, with as many layers, as long as its commits stay small and its checks pass.
-- The ticket agent consults the advisor only when blocked, and the advisor never enables a new pattern. Where a clean context helps, it starts an agent briefed for the task.
+- Where I allowed merging, each ticket's PR merges into the feature branch as soon as its review is clean, before the next ticket starts; a ticket branches from the feature branch as merged or from its **Base**, and PRs of different tickets stay apart. A ticket can be as large as it needs, with as many layers, as long as its commits stay small and its checks pass.
+- The ticket agent consults the advisor only when blocked, and the advisor reinforces the patterns that exist. Where a clean context helps, it starts an agent briefed for the task.
 
 ### The agents tab
 
@@ -131,7 +131,7 @@ One tab per workspace shows the orchestrator on the left and the builders stacke
 - Agent names carry the repo's name as a prefix, such as `shop-orchestrator` and `shop-builder-1`, because herdr agent names are unique across every workspace; the box above shows the roles.
 - The first session in a repo's own checkout, with no orchestrator of that repo in `herdr agent list`, renames itself `<repo>-orchestrator`. It starts plan and build sessions, hears each build's `READY`, tells me, and merges the feature branch into `main` when I say.
 - A builder that finds no `orchestrator` starts one before it sends `READY`.
-- A builder and its ticket agents never ask me in their own context. A question, from a stop condition or a review finding that needs my decision, goes to a background question session in its own tab, which asks me, files no ticket and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
+- A builder and its ticket agents ask me through a question session in its own tab. A question, from a stop condition or a review finding that needs my decision, goes to a background question session in its own tab, which asks me and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
 - Every builder starts with `--permission-mode bypassPermissions` and `--effort medium`; a plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` turns plan mode on.
 
 ### Reviewing
@@ -150,7 +150,7 @@ Q: where did RefundState come from? Source or no proof.
 ```
 
 - The ticket agent posts no plan: it reads the ticket, checks it for drift and builds. The review subagent returns a report that lists every finding it recorded, one block each, and the next step; the ticket agent prints the report before it works on any finding.
-- The ticket agent fixes with one commit per fix and answers the finding with the commit or one pointer, or `no proof` and removes the change. It never closes a finding.
+- The ticket agent fixes with one commit per fix and answers the finding with the commit or one pointer, or `no proof` and removes the change.
 - **Closing.** Only a recheck closes a finding. A fresh recheck subagent lists every finding, opens the source at the new head, closes the finding whose fix it verified, keeps the one it did not with what is still wrong, and reopens a closed one that broke again. It adds at most three new findings, only on lines the fixes changed, so the count does not grow. A round has no limit, but it never runs needlessly: one starts only after a fix commit or an answer landed on a finding the last round left open, and `idle` means none did. The coordinator sends `READY` when the last recheck says `clean`, or `idle` with every open finding waiting on a question session, and names those findings in it.
 
 ### The merge rule
@@ -203,7 +203,7 @@ The scaffold copies no hooks. The plugin runs one, at session start, which only 
 
 - Every session Herdr opens, except a plan or question session, starts with `--permission-mode bypassPermissions`, so no permission prompt bounds it. A plan or question session starts in the default mode, so there is nothing to enable before it files a ticket. `deny` rules still block in that mode, per the [permission modes doc](https://code.claude.com/docs/en/permission-modes); an allow rule has no effect.
 - A goal line carries no turn cap. `/goal clear` ends a goal at any time.
-- A missing ruling is a question for a question session, never a guess.
+- A missing ruling is settled from later tickets and past work, and a question session asks me only about a core premise.
 - Nothing merges into `main` unless I merged it or said "merge everything". A PR merges into a feature branch only on a go-ahead I gave, or when I said to merge, and not when the merge deploys.
 - One build per worktree. The primary checkout is edited only when I ask for a direct edit there.
 

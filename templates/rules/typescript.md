@@ -14,13 +14,11 @@ paths:
 - Use a type guard, `value is T`, where both outcomes are valid; an assertion function where the wrong type is an error.
 - Declare an assertion function with `function`, or annotate its variable's type, and make its body throw: the compiler trusts the signature.
 - Use `as` only where you know more than the compiler, with the most specific type, after looking for a refactor the compiler can follow. `as const` stays.
-- Don't parse again inside, or narrow input by hand.
-- Don't write `as unknown as T` or `!`.
-- Don't declare an assertion function as an arrow with only a return annotation: the call raises `TS2775`.
+- Trust the parsed input inside, and narrow it at the entry point.
+- Reach a type with a refactor the compiler follows in place of `as unknown as T` or `!`.
 
 ## Testing
 
-- Run no test watcher.
 - After every edit, run `vitest run --sinceLastRun` with its output written to a file, read its result before the next edit, and fix a failure before writing anything else. It reruns only the tests whose files changed since their last run, plus the ones that failed.
 - Run `vitest related <files> --run` when a file's importers matter more than what changed since the last run.
 - Run the full suite only when the change is overarching, such as a shared type, a config, a build step or a rename across packages.
@@ -42,8 +40,8 @@ paths:
 - Re-declare an inherited method in a subclass, marked `override`, when only its return type must narrow.
 - Give a promise that is raced or awaited later a `.catch(() => {})` at creation.
 - Write `return await` inside an `await using` scope.
-- Don't place `@ts-expect-error` above the first line of a chained statement.
-- Don't declare a callback's return as `void | Promise<void>`.
-- Don't distribute a conditional type over an indexed access.
-- Don't open a string union with `(string & {})`.
-- Don't set `baseUrl`: TypeScript 7 fails a config carrying it with `TS5102`.
+- Place `@ts-expect-error` on the line directly above the line that errors, inside a chained statement.
+- Type a callback's return as `void`, or as `Promise<void>` for an async one.
+- Wrap a conditional type over an indexed access in a tuple, `[T[K]] extends [U]`, so it stays undistributed.
+- Write a string union as its literals alone.
+- Resolve paths with `paths` relative to the config: TypeScript 7 fails a config carrying `baseUrl` with `TS5102`.

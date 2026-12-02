@@ -1,6 +1,6 @@
 # The validation brief
 
-A quick, read-only check, before a ticket is built, that it still makes sense. Edit no file and run no test. Answer in at most ten lines.
+A quick, read-only check, before a ticket is built, that it still makes sense. Work read-only: your output is the answer below. Answer in at most ten lines.
 
 Input: the ticket number, the feature branch, and one source to check: the queue or the branch.
 

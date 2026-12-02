@@ -2,9 +2,9 @@
 
 ## Review the ticket
 
-Start the review subagent per the `review` skill on the ticket's PR once the docs layer is committed: the `outputty:review` agent, with the prompt `mode master, PR <n>, base <base>, round 1`, and nothing else; a rerun after a sense check adds `; check: <what it missed>`.
+Start the review subagent per the `review` skill on the ticket's PR once the docs layer is committed: the `outputty:review` agent, with the prompt `mode master, PR <n>, base <base>, round 1`, as the whole prompt; a rerun after a sense check adds `; check: <what it missed>`.
 
-A `stack` ticket first opens a draft PR from its top branch into the first layer's base, `gh pr create --draft --base <base> --head <top branch> --title "review of #<n>" --body "Whole-ticket review of #<n>; never merged."`, which shows the whole diff.
+A `stack` ticket first opens a draft PR from its top branch into the first layer's base, `gh pr create --draft --base <base> --head <top branch> --title "review of #<n>" --body "Whole-ticket review of #<n>; closed unmerged."`, which shows the whole diff.
 
 The agent records every finding in `tmp/review-<n>.json` and returns a `report` and a `next`. It writes nothing to GitHub.
 
@@ -24,7 +24,7 @@ Then do what its `next` says: it names the commits to split, the findings to add
 
 - Address every finding, listed with `node ~/.claude/skills/outputty-review/references/findings.mjs <pr>`: fix it with one commit per fix, judge the changed-files test output, and push.
 - Answer a fixed finding with `node ~/.claude/skills/outputty-review/references/settle.mjs reply <pr> <tag> "Fixed in <sha>: <file:line>"`.
-- Answer a wrong finding with the pointer that shows it wrong, the same way. Answer a question in a finding the same way. A finding about work outside the ticket's Implementation criteria, never a defect in code the PR adds, is answered `deferred to #<m>`, once that ticket is filed, per Amend or defer in `blocked.md`.
+- Answer a wrong finding with the pointer that shows it wrong, the same way. Answer a question in a finding the same way. A finding about work outside the ticket's Implementation criteria, where a defect in code the PR adds stays a fix, is answered `deferred to #<m>`, once that ticket is filed, per Amend or defer in `blocked.md`.
 - A finding a report names as waiting on the user goes to a question session at once, before the next fix or recheck; the other findings continue.
 - Check a fix that changes behaviour against the user docs the project's `CLAUDE.md` names.
 - A `stack` ticket commits each fix on the branch of the layer that owns the file, and rebases the stack with `layer.mjs restack --base <base> --top <top branch> --changed <that layer's branch>`.

@@ -13,7 +13,7 @@ Every session's `claude` runs with `--permission-mode bypassPermissions` except 
 - [ ] 2. Create every worktree from the latest `main`: `git checkout main` and `git pull` first, or add the worktree from `origin/main` when the primary checkout holds other work.
 - [ ] 3. Run `node <this skill's dir>/scripts/session.mjs <case> <flags>` per The cases: it creates the tab and the pane, picks the name, and starts `claude` with the case's flags and its prompt as an argument, so nothing needs quoting.
 - [ ] 4. A plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` is Claude Code's own command and turns plan mode on.
-- [ ] 5. After a failure run the same command again: it starts nothing when the agent exists, and tries a start that never reached `herdr agent list` once more.
+- [ ] 5. After a failure run the same command again: it leaves a running agent as it is, and tries once more a start that never reached `herdr agent list`.
 - [ ] 6. Read the pane once and confirm the session started (`/goal active` for a build).
 - [ ] 7. On an empty tab, retry once, then report.
 
@@ -52,17 +52,13 @@ A session whose own agent, found in `herdr agent list` by `$HERDR_PANE_ID`, is n
 
 ## Do
 
-- Start every session with `scripts/session.mjs`, which uses `scripts/lib/plan-session.mjs` for the case and `scripts/lib/herdr.mjs` to run herdr, never with a hand-typed `herdr tab create` or `herdr agent start`.
+- Start every session with `scripts/session.mjs`, which uses `scripts/lib/plan-session.mjs` for the case and `scripts/lib/herdr.mjs` to run herdr.
 - Name every agent with the repo's name and a dash before its role: herdr agent names are unique across every workspace, and the script does it.
-- Send `/compact` and `/goal clear` to a running agent with `herdr agent prompt`.
+- Send `/compact` and `/goal clear` to a running agent with `herdr agent prompt`, and set a `/goal` through the session's start prompt.
 - Run `herdr pane move <pane_id> --tab <tab_id>` to relocate a stray running agent.
-
-## Don't
-
-- Don't run a bare `herdr worktree create --cwd <path>`.
-- Don't start a build from a plan, prototype, research or question session; `session.mjs` refuses it.
-- Don't start a plan session with a typed `/plan <n>`: Claude Code's own `/plan` turns plan mode on, so the prompt names the `outputty-plan` skill and carries the ticket's Why and What.
-- Don't send a `/goal` with `herdr agent prompt`.
+- Create a worktree through `session.mjs`.
+- Start a build from the repo's primary session or the orchestrator; `session.mjs` takes no build from a plan, prototype, research or question session.
+- Start a plan session with a prompt that names the `outputty-plan` skill and carries the ticket's Why and What: Claude Code's own `/plan` turns plan mode on.
 
 ## Glossary
 

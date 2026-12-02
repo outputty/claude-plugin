@@ -16,22 +16,22 @@ When no source and no trial settles it, take the simpler shape and defer the res
 
 ## Amend or defer
 
-The ticket agent decides a ticket's scope itself. It never asks the user, and never starts a plan session, to choose between amending, folding in and filing a new ticket.
+The ticket agent decides a ticket's scope itself: it chooses between amending, folding in and filing a new ticket on its own judgement.
 
 - **Amend** a part that serves the ticket's own goal: edit this ticket's criteria and Solution in place with `gh issue edit`, comment what changed, and record `Amended: <what> - <why>` in the PR's Assumptions and in your return. Prefer it when the part ships in this PR at a small cost.
 - **Defer** liberally: an edge case, hardening, a lock, a second capability, an error mode, a defect that was there before, a part that waits on an undecided ruling, a finding beyond the Spec, and a part whose removal unblocks other tickets. Remove its criteria and tasks from this ticket, file them as a `ready` ticket per the `tracker` skill (a body in the template's shape, with Complexity, How to validate, **Drafted against** and `--blocked-by` this ticket when it needs it), and finish this ticket on the happy path. Record `Deferred: <part> - #<m>` the same way.
-- A part too loosely scoped to build is filed as `needs-planning` with no plan session.
+- A part too loosely scoped to build is filed as `needs-planning` and waits for the user to plan it.
 - Only a review `HALT` sends a ticket to planning for a principle, per Principles halt.
 
 ## Principles halt
 
-A review report that says `HALT` has a finding on `principles.md`. Pause the ticket: make no commit, push, layer, fix or answer. Send it back per Send a ticket back, with the finding's quoted principle and `file:line` as the Why and the principle the ticket needs agreed as the What, start its plan session, and return `HALT <n>` to the coordinator. Planning returns the ticket `ready` when the principle is settled, and its next build starts from the ticket as planned.
+When a review report says `HALT`, it has a finding on `principles.md`: stop the ticket, send it back per Send a ticket back with the finding's quoted principle and `file:line` as the Why and the principle the ticket needs agreed as the What, start its plan session, and return `HALT <n>` to the coordinator. Planning returns the ticket `ready` once the principle is settled, and its next build starts from the ticket as planned.
 
-Judge no ruling, ticket or change against `principles.md`: the planner and the review do.
+The planner and the review judge each ruling, ticket and change against `principles.md`.
 
 ## Send a ticket back
 
-Send a ticket back, cut or halted with `tickets.mjs send-back <n> --why "<the premise, ruling or constraint that stops the build, with the ticket line or `file:line`>" --what "<what the ticket now needs: the work left, the choice planning must make, the tickets it touches>"`, which posts the `needs-planning:` comment, then start its plan session per the `herdr` skill's Plan case with the same Why and What. The script refuses a send-back or a plan prompt with no Why or What. Ask the user nothing; return to the coordinator.
+Send a ticket back, cut or halted with `tickets.mjs send-back <n> --why "<the premise, ruling or constraint that stops the build, with the ticket line or `file:line`>" --what "<what the ticket now needs: the work left, the choice planning must make, the tickets it touches>"`, which posts the `needs-planning:` comment, then start its plan session per the `herdr` skill's Plan case with the same Why and What. The script takes a send-back or a plan prompt that carries a Why and a What. Return to the coordinator.
 
 ## Blocked mid-build
 
