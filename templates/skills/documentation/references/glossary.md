@@ -12,7 +12,7 @@
 
 **Compass (the Diátaxis compass)** - the decision tool: content that informs action or cognition, serving acquisition or application, must belong to a tutorial, how-to guide, reference, or explanation respectively. (Ch 6)
 
-**Complete, not finished** - the state good documentation is always in: never finished (it must keep adapting) but always complete - useful, appropriate to its stage of development, structurally healthy. (Ch 7)
+**Complete, not finished** - the state good documentation is always in: complete at every stage and always adapting - useful, appropriate to its stage of development, structurally healthy. (Ch 7)
 
 **Conditional imperative** - the characteristic sentence form of how-to guides: "If you want x, do y. To achieve w, do z." (Ch 3)
 
@@ -42,6 +42,6 @@
 
 **Tutorial** - learning-oriented documentation: a lesson; a practical learning experience under a tutor's guidance, whose obligation is the learner's success; answers "Can you teach me to…?". (Ch 2)
 
-**Well-formed organic growth** - the model for documentation development: structure guaranteed by the healthy development of individual cells according to their own rules, never imposed from outside. (Ch 7)
+**Well-formed organic growth** - the model for documentation development: structure guaranteed by the healthy development of individual cells according to their own rules. (Ch 7)
 
 **Work/study test** - the discriminator for both hard boundaries: is this needed while working at the task, or once the reader steps away to think? Work means how-to guide or reference; study means tutorial or explanation. (Ch 11, Ch 12)

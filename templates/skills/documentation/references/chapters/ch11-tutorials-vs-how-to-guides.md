@@ -49,7 +49,7 @@ The distinction between the medical-school lesson and the clinical manual _is_ t
 
 ## Key Takeaways
 
-1. Classify by need served - study or work - never by topic or difficulty.
+1. Classify by need served - study or work.
 2. A tutorial's product is the learner's competence and confidence; a how-to guide's product is the completed task.
 3. Tutorials: one managed path, safety, explicit basics, teacher-owned responsibility. How-to guides: branching real-world paths, assumed competence, user-owned responsibility.
 4. The worst structural failure in documentation is these two collapsing into each other, defeating both needs - guard this boundary hardest.

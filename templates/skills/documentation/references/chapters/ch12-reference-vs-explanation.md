@@ -48,7 +48,7 @@ Both kinds now do their own work; the reader at work consults, the reader at stu
 
 1. Apply the work/study test whenever the cognition half of the map gets murky: consulted during the task means reference; read away from the task means explanation.
 2. Trust the quick tells - boring/lists/tables signal reference; bath-readable, "tell me about…" signals explanation - but verify with the compass when it matters.
-3. Keep examples in reference illustrative, never justificatory; the moment an example explains why, it's emigrating.
+3. Keep examples in reference illustrative; the moment an example explains why, it's emigrating.
 4. Separating the two rescues both: reference regains its austerity, explanation gains room to develop.
 
 ## Connects To

@@ -25,25 +25,25 @@ Two questions, asked of a sentence or a whole document. When you feel doubt or f
 
 - Writing steps? If the reader is here to _become able_, it's a tutorial - one path, no choices, safe, explicit basics. If they're here to _get it done_, it's a how-to - branches, assumed competence, real world.
 - Writing facts? If consulted during the task, it's reference - describe and only describe. If read away from the task, it's explanation - discuss, contextualise, admit opinion.
-- Urge to explain inside a tutorial or how-to guide? One basic clause + link out. Never inline.
-- Urge to instruct inside reference or explanation? Link to the guide. Never inline.
+- Urge to explain inside a tutorial or how-to guide? One basic clause + link out.
+- Urge to instruct inside reference or explanation? Link to the guide.
 - Basic vs advanced does NOT map to tutorial vs how-to: how-tos cover basic chores; experts still take tutorials. Only study vs work decides.
-- Structuring reference? Mirror the code's structure (module/class/method). Structuring anything else? Follow user needs, never product features.
-- Improving existing docs? Pick the thing in front of you, improve one small piece, publish, repeat. Never build empty four-section scaffolding; never tear down and restart.
+- Structuring reference? Mirror the code's structure (module/class/method). Structuring anything else? Follow user needs.
+- Improving existing docs? Pick the thing in front of you, improve one small piece, publish, repeat. Add a section when its content exists, and revise what exists to change direction.
 - A "new documentation type" (FAQ, quickstart, cookbook…)? It's a presentation format - decompose its content with the compass; there are only four needs.
 
 ## Titles
 
 - How-to: "How to integrate application performance monitoring" (verb, exact task). Not "Integrating APM", not "APM".
 - Explanation: must accept "About…" in front. Scope with a why-question.
-- Tutorial framing: "In this tutorial we will create…" - never "you will learn…".
+- Tutorial framing: "In this tutorial we will create…".
 
 ## Tells and smells
 
 | If you see… | You have… | Fix |
 | --- | --- | --- |
 | choices/alternatives in a tutorial | how-to leakage | cut; one path to success |
-| "you will learn", teacherly explaining | anti-pedagogy | show, don't teach; link explanation out |
+| "you will learn", teacherly explaining | anti-pedagogy | show the work; link explanation out |
 | tool-motion steps ("press Deploy to deploy") | machinery-defined how-to | rewrite around the user's real goal |
 | why/history in a reference entry | explanation creep | split to "About x", link |
 | unstitchable open-endedness while writing | probably explanation without a why-question | pick the why, draw the topic boundary |
@@ -59,7 +59,7 @@ Two questions, asked of a sentence or a whole document. When you feel doubt or f
 
 ## The user's cycle
 
-learning → goals → information → understanding → (repeat, deeper). Serve every phase; don't force the reading order.
+learning → goals → information → understanding → (repeat, deeper). Serve every phase and leave the reading order to the user.
 
 ## Topic index
 

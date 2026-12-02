@@ -2,7 +2,7 @@
 
 ## Core Idea
 
-A how-to guide is goal-oriented: directions that guide an already-competent user through a real-world problem or toward a result. It is defined by the user's need and project - never by the tool's operations.
+A how-to guide is goal-oriented: directions that guide an already-competent user through a real-world problem or toward a result. It is defined by the user's need and project.
 
 ## Frameworks Introduced
 
@@ -46,11 +46,11 @@ And the language patterns:
 
 - "This guide shows you how to…" - state the problem or task clearly up front.
 - "If you want x, do y. To achieve w, do z." - conditional imperatives.
-- "Refer to the x reference guide for a full list of options." - don't pollute a practical guide with every possible related thing.
+- "Refer to the x reference guide for a full list of options." - keep a practical guide to the task at hand.
 
 ## Key Takeaways
 
-1. Define every how-to guide by a user's real-world goal, never by a tool's operations.
+1. Define every how-to guide by a user's real-world goal.
 2. Assume competence: the user knows what they want; give action and only action, and link out to explanation and reference.
 3. Order steps by necessity first, then by what sets up the user's environment or thinking for later steps; attend to pace and rhythm.
 4. Write titles as "How to <verb>…" statements of exactly what the guide shows.

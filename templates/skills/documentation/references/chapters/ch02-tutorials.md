@@ -9,7 +9,7 @@ A tutorial is a lesson: a practical, learning-oriented experience in which the s
 - **The tutorial as a lesson**: a contract between teacher and pupil in which the teacher is responsible for what the pupil learns, what they do to learn it, and their success. The pupil's only responsibility is to be attentive and follow directions. There is no responsibility on the pupil to learn, understand, or remember.
 - **Obligations of the teacher**: every exercise must be _meaningful_ (the pupil has a sense of achievement), _successful_ (the pupil can complete it), _logical_ (the path makes sense), and _usefully complete_ (it encounters all the actions, concepts, and tools the pupil needs to become familiar with).
   - When to use: as the acceptance checklist for any tutorial you write or review.
-- **The first rule of teaching: don't try to teach.** Provide an experience through which learning can happen. You cannot make the student learn; you can only make it so they can learn.
+- **The first rule of teaching: provide an experience.** Provide an experience through which learning can happen. You cannot make the student learn; you can only make it so they can learn.
 
 ## Key Concepts
 
@@ -22,7 +22,7 @@ A tutorial is a lesson: a practical, learning-oriented experience in which the s
 ## Mental Models
 
 - You are required to be present, but condemned to be absent: a live teacher rescues a struggling student; your written tutorial cannot, so it must be constructed so things can't go wrong.
-- All learning moves in one direction: from the concrete and particular toward the general and abstract. Minds perceive general patterns from concrete examples - never the reverse in a lesson.
+- All learning moves in one direction: from the concrete and particular toward the general and abstract. Minds perceive general patterns from concrete examples, so a lesson moves in that order.
 - Repetition is not the best teacher - sometimes it's the only teacher. Learners repeat a successful step just to see the same thing happen again; make steps repeatable.
 
 ## Anti-patterns

@@ -30,7 +30,7 @@ Diátaxis works as an organising scheme because it is a two-dimensional structur
   2. goal-oriented phase: we put the skill to work
   3. information-oriented phase: work calls on knowledge not in our head, so we consult reference
   4. explanation-oriented phase: away from the work, we reflect on practice and knowledge to understand the whole
-  - Then back to the beginning, for a new thing to grasp or to penetrate deeper. Don't read it too literally: a real user enters anywhere and moves between kinds moment to moment - but the cycle's ordering has sense and meaning.
+  - Then back to the beginning, for a new thing to grasp or to penetrate deeper. Read it loosely: a real user enters anywhere and moves between kinds moment to moment - but the cycle's ordering has sense and meaning.
 
 ## Key Concepts
 
@@ -53,7 +53,7 @@ Diátaxis works as an organising scheme because it is a two-dimensional structur
 1. Diátaxis structures documentation as a map with meaningful boundaries, not a list of section names - that's why it doesn't feel arbitrary.
 2. Memorise the four questions: "Can you teach me to…?" / "How do I…?" / "What is…?" / "Why…?" - they classify content fastest.
 3. Watch the four shared edges; every blur is one of the four affinities, and naming which edge tells you the fix.
-4. Users cycle through learning, goals, information, understanding as they grow expert - serve the cycle, but don't force reading order.
+4. Users cycle through learning, goals, information, understanding as they grow expert - serve the cycle and leave the reading order to the user.
 
 ## Connects To
 

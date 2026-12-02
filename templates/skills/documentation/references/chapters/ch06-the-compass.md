@@ -17,7 +17,7 @@ The Diátaxis compass is a truth-table of documentation: two questions - action 
   - When to use: whenever you face "what kind of documentation is this?" or "what kind is needed here?" with no obvious answer - or when you think you're doing one thing but are troubled by doubt or difficulty in the work. It applies equally to user situations that need documentation and to existing documentation that needs to be moved or improved.
   - How: ask the two questions; the table yields the answer. "Like many good tools, it's surprisingly banal."
 
-- **Flexible terms**: especially when finding initial bearings, don't get fixated on the exact names:
+- **Flexible terms**: especially when finding initial bearings, hold the exact names loosely:
   - action: practical steps, doing
   - cognition: theoretical or propositional knowledge, thinking
   - acquisition: study

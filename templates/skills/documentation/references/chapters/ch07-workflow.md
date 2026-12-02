@@ -8,7 +8,7 @@ Diátaxis is a guide, not a plan. It discourages planning and top-down workflows
 
 - **Guide, not plan**: the structure Diátaxis describes is not something you must complete; it's a map to check you're in the right place, going in the right directions. Its point is to give you a way to think about and understand your documentation - tools to assess it, identify where its problems lie, and judge what to do to improve it.
 - **The just-do-something loop**: the prescribed way to apply Diátaxis to any existing documentation, however messy:
-  1. **Choose something** - any piece. Don't go looking for outstanding problems; take the file you're in, the last page you read, or literally anything at random.
+  1. **Choose something** - any piece. Take the file you're in, the last page you read, or literally anything at random.
   2. **Assess it** - preferably something small: a page, or better, a paragraph or sentence. Challenge it against Diátaxis standards: What user need is represented here? How well does it serve that need? What can be added, moved, removed, or changed to serve it better? Do its language and logic meet the requirements of this mode?
   3. **Decide what to do** - what single next action will produce an immediate improvement here?
   4. **Do it** - complete that one action and consider it completed: publish it, or at least commit the change.
@@ -23,13 +23,13 @@ Diátaxis is a guide, not a plan. It discourages planning and top-down workflows
 
 ## Mental Models
 
-- Don't work on the big picture. Diátaxis provides a big picture, but it's designed to guide small steps; keep taking small steps to arrive where you want to go.
+- Work in small steps. Diátaxis provides a big picture designed to guide them; keep taking small steps to arrive where you want to go.
 - The loop removes the most paralysing part of a documentation writer's work: working out what to do. Work keeps flowing in the right direction without expending energy on a plan.
 
 ## Anti-patterns
 
-- **Empty scaffolding**: creating empty tutorials/how-to/reference/explanation sections with nothing in them. "Don't do that. It's horrible."
-- **Tear-down-and-restart**: when tidying a huge mess, the temptation is to demolish and begin again. Avoid it; whatever the state of the documentation, it's always possible to improve it iteratively.
+- **Empty scaffolding**: creating empty tutorials/how-to/reference/explanation sections with nothing in them.
+- **Tear-down-and-restart**: when tidying a huge mess, the temptation is to demolish and begin again. Improve it iteratively: whatever the state of the documentation, it's always possible.
 - **Batching for substance**: waiting to publish until you have something big to show.
 - **Plan-and-execute cycles**: the strong urge to plan toward results has better alternatives when working with documentation.
 
@@ -47,10 +47,10 @@ No restructure was planned; after enough cycles like this, the material itself s
 
 ## Key Takeaways
 
-1. Never restructure top-down and never create empty section scaffolding; let structure form from repeated small improvements.
+1. Let structure form from repeated small improvements.
 2. Run the loop: choose anything, assess it against the user need it serves, do the one action that improves it, publish, repeat.
 3. Prefer the smallest assessable unit - a sentence or paragraph beats a page.
-4. Documentation is never finished, but keep it always complete: appropriate and healthy for its current stage.
+4. Keep documentation complete at every stage, though it is never finished: appropriate and healthy for its current stage.
 
 ## Connects To
 

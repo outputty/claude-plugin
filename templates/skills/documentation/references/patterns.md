@@ -38,4 +38,4 @@
 
 ## Structure from the inside
 
-**When to use**: adopting Diátaxis in a project with existing documentation. **How**: never create empty tutorial/how-to/reference/explanation scaffolding. Improve pieces via the loop; when accumulated changes start demanding that material move under a Diátaxis heading, create that heading then. **Trade-offs**: structure arrives later than a top-down reorg would fake it - but it arrives real, because the content has actually been improved.
+**When to use**: adopting Diátaxis in a project with existing documentation. **How**: add a section when its content exists. Improve pieces via the loop; when accumulated changes start demanding that material move under a Diátaxis heading, create that heading then. **Trade-offs**: structure arrives later than a top-down reorg would fake it - but it arrives real, because the content has actually been improved.

@@ -50,8 +50,8 @@ That's it. No plan, no restructuring project, no empty section scaffolding. Each
 
 1. Before writing a word, classify the content: tutorial, how-to guide, reference, or explanation - then follow only that kind's rules.
 2. The four kinds serve four needs: learning, goals, information, understanding. The need defines the kind.
-3. Diátaxis is pragmatic, not doctrinal: "you don't have to believe in it and there is no exam" - take any single idea that helps and apply it now.
-4. Start by improving one small thing; structure emerges from repeated small improvements, never from up-front reorganisation.
+3. Diátaxis is pragmatic: take any single idea that helps and apply it now.
+4. Start by improving one small thing; structure emerges from repeated small improvements.
 
 ## Connects To
 
