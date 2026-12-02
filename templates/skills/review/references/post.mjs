@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 /**
- * Posts one review with one inline thread per finding, and prints the report the build reads.
+ * Records the review's findings in tmp/review-<pr>.json and prints the report the build reads.
  *
  * Usage: node post.mjs <pr> <findings.json>
  *
  * The file holds {mode, head, letter, summary, findings, plan, steps}, each step {step, did, evidence}, each finding
  * {axis, file, line, claim, evidence, change, rule, question, test: {file, from, to}}; the script adds each finding's link, code and test source.
+ * It writes nothing to GitHub: a later call with another letter adds findings to the same file.
  */
-import { readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { repoOf, run } from "./lib/github.mjs";
-import { buildReviewPayload, postReport } from "./lib/review-payload.mjs";
+import { existsSync, readFileSync } from "node:fs";
 import { aroundLine, editorLink, fileAt, numberedLines, repoRoot } from "./lib/excerpt.mjs";
+import { readState, statePath, writeState } from "./lib/findings.mjs";
+import { postReport } from "./lib/review-payload.mjs";
 import { missingSteps } from "./lib/steps.mjs";
 import { print } from "./lib/print.mjs";
 
@@ -37,7 +36,7 @@ function withExcerpts(finding, head, root) {
 function commandPost(pr, file) {
   const input = JSON.parse(readFileSync(file, "utf8"));
   const missing = missingSteps(input.mode, input.steps || []);
-  // A review that shows no evidence for a step it must take posts nothing, so the build never reads it as done.
+  // A review that shows no evidence for a step it must take records nothing, so the build never reads it as done.
   if (missing.length) throw new Error("steps not shown with a did and an evidence: " + missing.join(", "));
   const unchanged = input.findings.filter((finding) => !finding.change?.trim());
   // A finding that does not say what to change leaves the build guessing how much work is left.
@@ -47,26 +46,24 @@ function commandPost(pr, file) {
     );
   const root = repoRoot();
   const shown = input.findings.map((finding) => withExcerpts(finding, input.head, root));
-  const { owner, name } = repoOf();
-  const payloadFile = join(tmpdir(), "review-payload-" + pr + ".json");
-  writeFileSync(payloadFile, JSON.stringify(buildReviewPayload(input)));
-  const out = JSON.parse(
-    run("gh", [
-      "api",
-      "repos/" + owner + "/" + name + "/pulls/" + pr + "/reviews",
-      "--method",
-      "POST",
-      "--input",
-      payloadFile,
-    ]),
+  const state = existsSync(statePath(pr))
+    ? readState(pr)
+    : { pr, head: input.head, lastHead: input.head, round: 0, findings: [] };
+  const first = state.findings.filter((finding) => finding.tag.startsWith(input.letter)).length + 1;
+  shown.forEach((finding, index) =>
+    state.findings.push({ ...finding, tag: input.letter + (first + index), status: "open", replied: false }),
   );
+  writeState(state);
   return {
-    url: out.html_url,
-    posted: input.findings.length,
-    report: postReport(shown, input.letter, input.plan || [], [
-      ...input.steps,
-      { step: 6, did: "posted the review", evidence: out.html_url },
-    ]),
+    file: statePath(pr),
+    recorded: input.findings.length,
+    report: postReport(
+      shown,
+      input.letter,
+      input.plan || [],
+      [...input.steps, { step: 5, did: "wrote the findings", evidence: statePath(pr) }],
+      first,
+    ),
   };
 }
 

@@ -1,5 +1,5 @@
 /** What a review hands the build to read: how much work is left, and per finding its code, its link and its test. */
-import { firstSentence } from "./thread.mjs";
+import { firstSentence } from "./findings.mjs";
 
 const plural = (count, word) => count + " " + word + (count === 1 ? "" : "s");
 

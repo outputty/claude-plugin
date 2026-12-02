@@ -15,25 +15,36 @@ Or, on `question <k> from <builder>: <question>`, a **Question mode** run: one a
 Copy this checklist into your first reply and tick each item as it lands:
 
 - [ ] 1. Read the docs and rules the project's `CLAUDE.md` names that the idea touches.
-  - `/plan <n>`: read the ticket and its comments per the `tracker` skill; the last comment, headed `needs-planning:`, holds the **Why** the build could not go on and the **What** the ticket now needs. Open the first round with them; the Why and What in the prompt summarise that comment.
-  - `/plan prototype/<name>`: read the branch's diff against `main`, its tests and its stubs, the lines marked `TODO: stub`. The tests are the requirements the user saw working; each stub is a decision for the interview.
-- [ ] 2. Map the idea as a tree of decisions, each branching into the decisions that depend on it, and open every round with it in the shape of [references/decision-tree.md](references/decision-tree.md).
-  - Run the **XY check** first; its branches are the tree's first decision.
-- [ ] 3. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, whatever their topic (a planning round departs from the style's one topic per round), after listing them in the reply in the shape of [references/question.md](references/question.md).
-  - Write the questions and answers, each spike's result, the pick and the ticket draft to the scratch file at the end of every round.
-- [ ] 4. Stop asking when every branch is visited and nothing is silently assumed.
-- [ ] 5. Read the place in hand and list what a fix there changes: the code that moves, the tests that change, any new seam or type, and what breaks for a caller.
-- [ ] 6. Read one level up (the caller's interface, or a shape that makes the failure unwritable) and list the same.
-- [ ] 7. Present each level with that list through `AskUserQuestion`, four per call, your recommendation first. For a new capability, list the shapes in the order the code rules' **Structure** gives, and recommend the first that works. Every level not picked becomes one line under the ticket's **Attempted**, with what killed it.
-- [ ] 8. Write the ticket's `## Solution` as the end state the pick produces: the inputs that change and the outputs once built, and for a new capability the call the user writes. Name no file, symbol or seam; the build finds them. Leave the how to the build: no steps, and no instruction to write tests or follow a pattern. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible. A ticket that sets a pattern shows the end state as its example.
-- [ ] 9. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it. Decide its **Complexity** the same way: `simple` when one Sonnet can build it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise. Ask nothing.
-- [ ] 10. Give the ticket the `stack` label only when the user said the build stacks. Ask nothing.
-- [ ] 11. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`. When the interview gives no **How to validate**, write one from the Implementation criteria. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
-  - On a no, go back to the step the objection reopens, redraft, and ask again.
-- [ ] 12. On the user's yes to the draft, call `advisor` before filing: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause. Show what it found, redraft, and ask again; file only on the user's yes to the redraft. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
-- [ ] 13. On the user's go, file the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board. A resumed ticket is edited in place and returned from planning.
-- [ ] 14. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
-- [ ] 15. Delete the scratch file. Report the ticket number and its blockers.
+- [ ] 2. `/plan <n>`: read the ticket and its comments per the `tracker` skill; the last comment, headed `needs-planning:`, holds the **Why** the build could not go on and the **What** the ticket now needs. Open the first round with them; the Why and What in the prompt summarise that comment.
+- [ ] 3. `/plan prototype/<name>`: read the branch's diff against `main`, its tests and its stubs, the lines marked `TODO: stub`. The tests are the requirements the user saw working; each stub is a decision for the interview.
+- [ ] 4. Map the idea as a tree of decisions, each branching into the decisions that depend on it, and open every round with it in the shape of [references/decision-tree.md](references/decision-tree.md).
+- [ ] 5. Run the **XY check** first; its branches are the tree's first decision.
+- [ ] 6. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, whatever their topic (a planning round departs from the style's one topic per round), after listing them in the reply in the shape of [references/question.md](references/question.md).
+- [ ] 7. Write the questions and answers, each spike's result, the pick and the ticket draft to the scratch file at the end of every round.
+- [ ] 8. Stop asking when every branch is visited and nothing is silently assumed.
+- [ ] 9. Read the place in hand and list what a fix there changes: the code that moves, the tests that change, any new seam or type, and what breaks for a caller.
+- [ ] 10. Read one level up (the caller's interface, or a shape that makes the failure unwritable) and list the same.
+- [ ] 11. Present each level with that list through `AskUserQuestion`, four per call, your recommendation first. For a new capability, list the shapes in the order the code rules' **Structure** gives, and recommend the first that works. Every level not picked becomes one line under the ticket's **Attempted**, with what killed it.
+- [ ] 12. Write the ticket's `## Solution` as the end state the pick produces: the inputs that change and the outputs once built, and for a new capability the call the user writes.
+- [ ] 13. Name no file, symbol or seam; the build finds them.
+- [ ] 14. Leave the how to the build: no steps, and no instruction to write tests or follow a pattern.
+- [ ] 15. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible.
+- [ ] 16. A ticket that sets a pattern shows the end state as its example.
+- [ ] 17. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it.
+- [ ] 18. Decide its **Complexity** the same way: `simple` when one Sonnet can build it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise. Ask nothing.
+- [ ] 19. Give the ticket the `stack` label only when the user said the build stacks. Ask nothing.
+- [ ] 20. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record.
+- [ ] 21. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`.
+- [ ] 22. When the interview gives no **How to validate**, write one from the Implementation criteria.
+- [ ] 23. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
+- [ ] 24. On a no, go back to the step the objection reopens, redraft, and ask again.
+- [ ] 25. On the user's yes to the draft, call `advisor` before filing: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
+- [ ] 26. Show what it found, redraft, and ask again; file only on the user's yes to the redraft.
+- [ ] 27. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
+- [ ] 28. On the user's go, file the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board.
+- [ ] 29. A resumed ticket is edited in place and returned from planning.
+- [ ] 30. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
+- [ ] 31. Delete the scratch file. Report the ticket number and its blockers.
 
 ### XY check
 
@@ -44,10 +55,10 @@ Run it before the first round, and again on any decision that works around a con
 - [ ] 3. Write the least X needs to work, from first principles: its inputs, resources and invariants, such as how many connections one run holds at once.
 - [ ] 4. Name each constraint that makes Y hard, and where it was set.
 - [ ] 5. Branch into solutions for X, each with its end-to-end example and its cost:
-  - Refuse the case: a hard requirement rejects the input behind the constraint, and is relaxed when a user needs it. List this branch every time.
-  - Drop Y: X works without it.
-  - Build Y as asked.
-- [ ] 6. Put the branches into the tree as one decision, the one that makes X work with the least work recommended first, a new restriction included. Each branch not picked becomes one line under the ticket's **Attempted**.
+- [ ] 6. Refuse the case: a hard requirement rejects the input behind the constraint, and is relaxed when a user needs it. List this branch every time.
+- [ ] 7. Drop Y: X works without it.
+- [ ] 8. Build Y as asked.
+- [ ] 9. Put the branches into the tree as one decision, the one that makes X work with the least work recommended first, a new restriction included. Each branch not picked becomes one line under the ticket's **Attempted**.
 
 ### Question mode
 

@@ -1,6 +1,6 @@
 # The build report
 
-Step 18 reports in this shape and nothing else.
+Step 25 reports in this shape and nothing else.
 
 **PR**: <the PR URL (a `stack` ticket: the bottom PR's)>
 
