@@ -15,8 +15,8 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 1. Read the ticket: body, labels, comments. Its **Implementation criteria** are the end state.
 - [ ] 2. Run its **How to validate** before the first edit.
 - [ ] 3. Stop at a ticket labelled `spike`: run it, comment the findings, ship no code.
-- [ ] 4. Settle each ruling its body leaves open per [references/blocked.md](references/blocked.md), recording `Inferred: <ruling> - <source>`.
-- [ ] 5. Send the ticket back, per the same file, only when a ruling changes a core premise of the product or the call or outputs its `## Solution` shows, when no source or trial settles it, or when it has no **How to validate**.
+- [ ] 4. Settle each ruling its body leaves open per [references/blocked.md](references/blocked.md), recording `Inferred: <ruling> - <source>`. Amend this ticket or defer a part of it, per [references/blocked.md](references/blocked.md#amend-or-defer), instead of asking.
+- [ ] 5. Send the ticket back, per the same file, only when a ruling contradicts a core premise of the product, or when it has no **How to validate**.
 - [ ] 6. Run `drift.mjs <n>`, which lists each path the ticket names as changed, unchanged or gone since its **Drafted against** commit.
 - [ ] 7. A premise that fails on behaviour or shape sends the ticket back, per step 5; a count that moved never does. Post no plan.
 - [ ] 8. Claim the ticket with `tickets.mjs claim <n>` and move it with `board.mjs move <n> "in progress"`.
@@ -53,11 +53,10 @@ Copy this checklist into your first reply and tick each item as it lands:
 - With a prototype, read its diff and stubs first: its tests are the contract, its code a draft, each stub work a layer designs.
 - With no command that measures two shapes, build the simpler shape.
 - A choice the ticket, the docs or the nearest code already settles is no judgement call; try nothing else.
-- List work the ticket does not name, however close, as a follow-up ticket and leave it out of every layer.
-- Hold each follow-up, idea and distraction in a list (title, why, blocker), and return the list to the coordinator, which files it per the `tracker` skill once the PR is open or merged.
-- File none while building except the `needs-planning` ticket of a cut or a plan finding. File one earlier only when the build cannot go on without it.
+- Defer work the ticket does not name, however close, and any part the happy path does not need, per the same file, and leave it out of every layer.
+- File each deferred part yourself as a `ready` ticket per the `tracker` skill, and return each as `Deferred: <part> - #<m>`; drop an idea or a distraction not worth a ticket.
 - Answer each finding with one pointer, recorded with `settle.mjs reply <pr> <tag> "<pointer>"`: a `file:line` at the pushed head, a commit, a ticket line, or the user's words from this session quoted exactly.
-- With no pointer, reply `no proof` and remove the change or list it as a follow-up ticket.
+- With no pointer, reply `no proof` and remove the change or defer it.
 - Ask a question through a question session per the `herdr` skill's Question case, as [references/blocked.md](references/blocked.md#questions) says; never ask the user in your own context.
 
 ## Don't
@@ -66,13 +65,14 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Don't start a plan session without its reason: the ticket comment, and the Why and What of the prompt, come first.
 - Don't ask `advisor` for a way to enable a new pattern, an experiment or an unplanned design.
 - Don't invent a pointer.
-- Don't edit the ticket or the pushed history once the review has recorded its findings, except to split the commits a `stop` verdict named.
+- Don't edit the ticket or the pushed history once the review has recorded its findings, except to amend or defer, and to split the commits a `stop` verdict named.
 - Don't close or reopen a finding: only the review's recheck does.
 - Don't start a subagent or fork to implement a layer from inside a ticket agent: it makes every edit itself.
 - Don't start a fork except for the trial of step 12.
 - Don't start any subagent except the review subagent, its rechecks and the merge classifier of step 25; the coordinator starts the ticket agent and the validation subagents.
 - Don't run another review skill or agent beside the `review` skill, except step 25's classifier: an independent validator runs once per ticket against its Implementation criteria, and again only when a criterion failed.
-- Don't start a merge, `READY` or follow-up ticket yourself.
+- Don't start a merge or `READY` yourself.
+- Don't ask the user, or start a plan session, to choose between amending, folding in and filing a new ticket.
 - Don't write a review comment or resolve one on GitHub; findings live in the review's `tmp/review-<pr>.json`.
 
 ## Glossary

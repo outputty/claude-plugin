@@ -25,7 +25,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 11. When the agent returns, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
 - [ ] 12. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`. A `stack` ticket sends one `READY` for its top PR and merges the stack from it.
 - [ ] 13. With no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt.
-- [ ] 14. File the agent's follow-ups, ideas and distractions as `needs-planning` tickets per the `tracker` skill, start one plan session for each per the `herdr` skill's Plan case with the ticket's Why and What, say each in one line, and follow none of them.
+- [ ] 14. Check that each ticket the agent returned as `Deferred:` is `ready`, file its remaining ideas and distractions as `needs-planning` tickets per the `tracker` skill with no plan session, say each in one line, and follow none of them.
 - [ ] 15. Add the ledger line: `ledger.mjs add <n> "<what it delivered, one line>" --feature <branch>`.
 - [ ] 16. Reconcile every ticket of the session, not only this one: `reconcile.mjs --feature <branch> --tickets <every ticket you started> --fix` closes each ticket whose PR merged and gives a verdict for the rest.
 - [ ] 17. Act on each verdict without asking, and say it in one line.
