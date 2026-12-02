@@ -6,7 +6,7 @@ argument-hint: "<idea> | <ticket#> | prototype/<name> | question <k> from <build
 
 # plan
 
-Input: an idea, a ticket number labelled `needs-planning`, or a `prototype/<name>` branch. Output: one ticket a build session can take, with its end-to-end example, its Implementation criteria and its blockers.
+Input: an idea, a ticket number labelled `needs-planning` or `parked`, or a `prototype/<name>` branch. Output: one ticket a build session can take, with its end-to-end example, its Implementation criteria and its blockers.
 
 Or, on `question <k> from <builder>: <question>`, a **Question mode** run: it ends with one answer sent to the builder.
 
@@ -41,8 +41,8 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 25. On the user's yes to the draft, call `advisor` before filing: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
 - [ ] 26. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
 - [ ] 27. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
-- [ ] 28. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board.
-- [ ] 29. A resumed ticket is edited in place and returned from planning.
+- [ ] 28. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board; when the user says it is for later, label it `parked` in place of `ready`.
+- [ ] 29. A resumed ticket is edited in place and returned from planning; a parked one returns unparked, by the `tracker` skill's Reverse command.
 - [ ] 30. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
 - [ ] 31. Delete the scratch file. Report the ticket number and its blockers.
 
@@ -73,7 +73,7 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 
 - Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Only the user's explicit say changes a principle. Settle each ruling by it.
 - When the idea, or a ticket you resume, contradicts a principle, say so in your first reply, quoting the principle line and the part that contradicts it, and make the principle the tree's first decision: the user keeps it and the idea changes, or the user agrees a new principle.
-- When the user agrees a new principle, write it into `principles.md` in a PR of its own, merged before the ticket is filed; a ticket that contradicts `principles.md` as it stands is invalid and waits for that.
+- When the user agrees a new principle, write it into `principles.md` as a prescription under its section's governing sentence, add each new term to the **Language** section of `CLAUDE.md`, and land it in a PR of its own, merged before the ticket is filed; a ticket that contradicts `principles.md` as it stands is invalid and waits for that.
 - Edit a repo file only for `principles.md` after the user agreed a change to it, and file a ticket only after the user has settled the draft's behaviour (step 23).
 - Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on.
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.

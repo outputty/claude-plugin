@@ -1344,6 +1344,75 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
   }
 });
 
+describe("language use is a rule of the style, and every specific term is a line of context.md", () => {
+  test("the style holds the language rule, context.md holds the plugin terms, and principles carry their terms to CLAUDE.md", () => {
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const style = read("output-styles/outputty.md");
+    assert.match(style, /\n## Language\n/);
+    assert.match(style, /Write each line as a prescription, a scenario and its action/);
+    assert.match(style, /A prohibition lives in the code, as a type, a lint rule or a test/);
+    assert.match(style, /Name a thing with the trade's exact term, as an expert in the field would/);
+    assert.match(style, /Open a section with its governing sentence/);
+    assert.match(
+      style,
+      /add it to the \*\*Language\*\* section of the repo's `CLAUDE\.md`; a term of the plugin itself goes in `hooks\/context\.md`/,
+    );
+    const context = read("hooks/context.md");
+    for (const term of [
+      "Ticket",
+      "Implementation criteria",
+      "Complexity",
+      "Parked",
+      "Defer",
+      "Amend",
+      "Finding",
+      "Halt",
+      "Non-negotiable",
+      "Governing sentence",
+      "Prescription",
+    ])
+      assert.match(context, new RegExp("\\*\\*" + term + "\\*\\*"), term);
+    assert.match(
+      read("skills/init/SKILL.md"),
+      /each line a short prescription in which every word counts, the prohibitions left to the code, and each term it uses added to the \*\*Language\*\* section/,
+    );
+    assert.match(
+      read("templates/skills/plan/SKILL.md"),
+      /write it into `principles\.md` as a prescription under its section's governing sentence/,
+    );
+  });
+});
+
+describe("a parked ticket is hidden from every list and pick until the user asks for it", () => {
+  test("it is never buildable, reads as parked, and the tracker, plan and init name the label", async () => {
+    const order = await import(join(ROOT, "templates/skills/tracker/references/lib/order.mjs"));
+    const ticket = {
+      number: 7,
+      title: "later",
+      createdAt: "2026-01-01",
+      labels: ["ready", "parked"],
+      assignees: [],
+      openBlockers: [],
+      prs: [],
+    };
+    assert.equal(order.isBuildable(ticket), false);
+    assert.equal(order.isBuildable({ ...ticket, labels: ["ready"] }), true);
+    assert.equal(order.statusOf(ticket), "parked");
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const tracker = read("templates/skills/tracker/SKILL.md");
+    assert.match(tracker, /List the open, unparked tickets in build order/);
+    assert.match(tracker, /On "show parked tickets", run `tickets\.mjs list --parked`/);
+    assert.match(
+      tracker,
+      /Park a ticket with `tickets\.mjs park <n>`, which keeps its other labels, and release it with `unpark <n>`/,
+    );
+    assert.match(read("templates/skills/tracker/references/tickets.mjs"), /list --parked/);
+    assert.match(read("templates/skills/plan/SKILL.md"), /label it `parked` in place of `ready`/);
+    assert.match(read("skills/init/SKILL.md"), /`parked` d4c5f9/);
+    assert.match(read("templates/skills/review/references/master-brief.md"), /--search "-label:parked"/);
+  });
+});
+
 describe("plan checks the draft with the advisor before it files", () => {
   test("the advisor step comes after the user's yes to a draft and before the plan record and the ticket", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
@@ -1373,9 +1442,9 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
   });
 
   test("/build reads the following tickets before it asks the user", () => {
-    assert.match(build, /Before any question to the user, read the open tickets that follow this one/);
+    assert.match(build, /Before any question to the user, read the open, unparked tickets that follow this one/);
     assert.match(build, /close this one with the comment `left to #<m>: <the part>`/);
-    assert.match(build, /Before any question to the user, read the open tickets that follow this one/);
+    assert.match(build, /Before any question to the user, read the open, unparked tickets that follow this one/);
   });
 
   test("/build merges only when the Haiku classifier reports none of the three, or the user skipped manual review", () => {
@@ -1405,7 +1474,10 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
     );
     const tracker = read("templates/skills/tracker/SKILL.md");
     assert.doesNotMatch(tracker, /Start a build branch from an open blocker's PR/);
-    assert.match(tracker, /\*\*Buildable\*\* - labelled `ready`, with no assignee and every blocker closed\./);
+    assert.match(
+      tracker,
+      /\*\*Buildable\*\* - labelled `ready` and not `parked`, with no assignee and every blocker closed\./,
+    );
   });
 
   test("a plan session on Fable calls no advisor, and classification runs on Haiku", () => {

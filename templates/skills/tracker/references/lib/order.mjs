@@ -4,9 +4,16 @@ const TIER = { "priority:high": 0, "priority:low": 2 };
 
 const hasLabel = (ticket, name) => ticket.labels.includes(name);
 
-/** Labelled `ready`, with no assignee and every blocker closed. */
+/** Labelled `ready` and not `parked`, with no assignee and every blocker closed. */
 export function isBuildable(ticket) {
-  return hasLabel(ticket, "ready") && ticket.assignees.length === 0 && ticket.openBlockers.length === 0;
+  // A parked ticket waits until the user asks for it, so no build takes it.
+  if (hasLabel(ticket, "parked")) return false;
+  // Only a ticket labelled `ready` has been planned for a build.
+  if (!hasLabel(ticket, "ready")) return false;
+  // An assignee has claimed the ticket already.
+  if (ticket.assignees.length > 0) return false;
+  // An open blocker keeps the ticket from starting.
+  return ticket.openBlockers.length === 0;
 }
 
 function tierOf(ticket) {
@@ -23,6 +30,7 @@ export function orderTickets(tickets) {
 
 /** The status words after a ticket's title in the list. */
 export function statusOf(ticket) {
+  if (hasLabel(ticket, "parked")) return "parked";
   if (hasLabel(ticket, "needs-planning")) return "needs-planning";
   if (ticket.openBlockers.length) return "blocked by " + ticket.openBlockers.map((n) => "#" + n).join(", ");
   if (ticket.assignees.length) {

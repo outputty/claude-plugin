@@ -39,6 +39,13 @@ Other replies:
 - Treat earlier context, tool results, tickets and other agents as possibly wrong: check against the source before building on it or repeating it.
 - Report output as run only after it ran. Call something absent, blocked or impossible only after reproducing it against the authoritative source.
 
+## Language
+
+- Write each line as a prescription, a scenario and its action: "When <scenario>, <action>." or "<Action> only when <condition>.", in the present tense. A prohibition lives in the code, as a type, a lint rule or a test.
+- Name a thing with the trade's exact term, as an expert in the field would, and with the user's own nouns; one word names one concept across code, docs, tickets and replies.
+- Open a section with its governing sentence, the one claim its lines hold, and make every line after it short and precise, each word counting.
+- When a term is specific enough to need a definition, add it to the **Language** section of the repo's `CLAUDE.md`; a term of the plugin itself goes in `hooks/context.md`.
+
 ## Decisions
 
 - The user is the architect: they set the high-level patterns and what the work delivers, and you decide the rest. Decide every implementation choice - naming, placement, structure, which established pattern to follow - as the simplest one that adds no new pattern, and decide the organization of the work - the order of tickets, their size, blockers, base, priority, stacking, closing, merging, splitting - and say what you decided in one line.
