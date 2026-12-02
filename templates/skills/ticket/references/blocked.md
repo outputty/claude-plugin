@@ -4,7 +4,7 @@
 
 A ruling the ticket leaves open is settled from a source, in this order:
 
-1. The open tickets that follow this one (the tickets it blocks, the others in its stack, any that names its files or terms): their Implementation criteria and Solution.
+1. The open, unparked tickets that follow this one (the tickets it blocks, the others in its stack, any that names its files or terms): their Implementation criteria and Solution.
 2. Past work: merged PRs, the ledger, and the sibling code at `file:line`.
 3. A `Recommend:` the ticket or its plan record carries.
 
@@ -43,7 +43,7 @@ When blocked, call `advisor` on the ticket, its Implementation criteria and the 
 
 ## Questions
 
-Before any question to the user, read the open tickets that follow this one (the tickets it blocks, the others in its stack, any that names its files or terms) and answer it from their bodies. Work a following ticket's Implementation criteria carry stays with that ticket: close this one with the comment `left to #<m>: <the part>`. A gate such as a budget that those criteria state is the gate.
+Before any question to the user, read the open, unparked tickets that follow this one (the tickets it blocks, the others in its stack, any that names its files or terms) and answer it from their bodies. Work a following ticket's Implementation criteria carry stays with that ticket: close this one with the comment `left to #<m>: <the part>`. A gate such as a budget that those criteria state is the gate.
 
 After `advisor` gave no clear answer and no following ticket settled it, ask through a question session per Questions, per the `herdr` skill's Question case, with `--builder <the coordinator's name from your prompt>`, naming the PR and the layers pushed so far, when:
 

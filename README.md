@@ -87,7 +87,7 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 - It interviews me until nothing answerable is left, and shows every level a fix could land at with what it changes and breaks.
 - On my yes it files one ticket: the end state, Implementation criteria, and what must land first.
 - Its running record lives in a scratch file outside the repo, so a restarted session resumes.
-- A ticket with no **How to validate**, and a ticket the review halted on a principle, is labelled `needs-planning`, and `/plan <n>` reopens it.
+- A ticket with no **How to validate**, and a ticket the review halted on a principle, is labelled `needs-planning`, and `/plan <n>` reopens it. A ticket I keep for later is labelled `parked`: no list, pick or build shows it until I ask for the parked tickets, and `/plan <n>` brings it back.
 
 ### Prototyping
 

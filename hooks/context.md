@@ -16,6 +16,16 @@ CLAUDE.md wins where it disagrees with a line here.
 
 ## Terms
 
+- **Ticket** - one unit of planned work: the interface agreed in planning, its end state as **Implementation criteria**, and what it is blocked by.
+- **Implementation criteria** - the runnable end-state cases of a ticket; the build runs each before it ends.
+- **Complexity** - a ticket's line, `simple`, `standard` or `high`, which picks the models of its build and review.
+- **Parked** - a ticket the user keeps for later; no list, pick, build or review shows it.
+- **Defer** and **Amend** - the ticket agent's scope moves: Defer files a part as a `ready` ticket and removes it from the ticket; Amend edits the ticket's own criteria.
+- **Finding** - one problem the review recorded in `tmp/review-<pr>.json`; only a recheck closes it.
+- **Halt** - the review's report of a Principles finding: the ticket stops and returns to planning.
+- **Non-negotiable** - a principle in `principles.md`; only the user changes it.
+- **Governing sentence** - the opening sentence of a section: the one claim the lines below it hold.
+- **Prescription** - a rule written as a scenario and its action.
 - **Layer** - one step of a build, chosen so the program works after it; the last layer is docs.
 - **Base** - a ticket's line naming the branch its build starts from: `main`, or a prototype branch on GitHub.
 - **Stack** - one PR per layer, built only for a ticket labelled `stack`.
