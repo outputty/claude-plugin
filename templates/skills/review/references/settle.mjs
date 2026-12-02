@@ -1,40 +1,29 @@
 #!/usr/bin/env node
 /**
- * Settles one review thread: close it, keep it open with a reply, or reopen one the builder resolved.
+ * Settles one finding in tmp/review-<pr>.json: close it, keep it open with a note, reopen it, or record the builder's answer.
  *
- * Usage: node settle.mjs close|keep|reopen <thread> <tag> [reply]
+ * Usage: node settle.mjs close|keep|reopen|reply <pr> <tag> [text]
  *
- *   close   replies "[review closed <tag>] <reply>" and resolves the thread
- *   keep    replies "[review open <tag>] <reply>" and leaves the thread open
- *   reopen  unresolves a thread the builder resolved, and says so
+ *   close   marks the finding closed, with the source that shows it fixed (the recheck only)
+ *   keep    leaves the finding open, with what is still wrong (the recheck only)
+ *   reopen  marks a closed finding open again (the recheck only)
+ *   reply   records the builder's one pointer on an open finding, for the next recheck to read
  */
-import { run } from "./lib/github.mjs";
+import { readState, writeState } from "./lib/findings.mjs";
 import { print } from "./lib/print.mjs";
 
-export function reply(thread, body) {
-  const mutation =
-    "mutation($t:ID!,$b:String!){addPullRequestReviewThreadReply(input:{pullRequestReviewThreadId:$t,body:$b}){comment{url}}}";
-  run("gh", ["api", "graphql", "-f", "query=" + mutation, "-f", "t=" + thread, "-f", "b=" + body]);
-}
+const COMMANDS = {
+  close: (finding, text) => Object.assign(finding, { status: "closed", note: text, replied: false }),
+  keep: (finding, text) => Object.assign(finding, { status: "open", note: text, replied: false }),
+  reopen: (finding, text) => Object.assign(finding, { status: "open", note: text }),
+  reply: (finding, text) => Object.assign(finding, { reply: text, replied: true }),
+};
 
-export function setResolved(thread, resolved) {
-  const name = resolved ? "resolveReviewThread" : "unresolveReviewThread";
-  const mutation = "mutation($t:ID!){" + name + "(input:{threadId:$t}){thread{isResolved}}}";
-  run("gh", ["api", "graphql", "-f", "query=" + mutation, "-f", "t=" + thread]);
-}
-
-const [command, thread, tag, text] = process.argv.slice(2);
-if (command === "close") {
-  reply(thread, "[review closed " + tag + "] " + text);
-  setResolved(thread, true);
-  print({ closed: thread });
-} else if (command === "keep") {
-  reply(thread, "[review open " + tag + "] " + text);
-  print({ kept: thread });
-} else if (command === "reopen") {
-  setResolved(thread, false);
-  reply(thread, "[review reopened " + tag + "] the builder resolved this thread; only the review resolves.");
-  print({ reopened: thread });
-} else {
-  throw new Error("usage: settle.mjs close|keep|reopen <thread> <tag> [reply]");
-}
+const [command, pr, tag, text = ""] = process.argv.slice(2);
+if (!COMMANDS[command] || !pr || !tag) throw new Error("usage: settle.mjs close|keep|reopen|reply <pr> <tag> [text]");
+const state = readState(pr);
+const finding = state.findings.find((candidate) => candidate.tag === tag);
+if (!finding) throw new Error("no finding " + tag + " in PR " + pr);
+COMMANDS[command](finding, text);
+writeState(state);
+print({ [command]: tag, status: finding.status });

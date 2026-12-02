@@ -14,21 +14,21 @@ Copy this checklist into your first reply and tick each item as it lands:
 
 - [ ] 1. Read `~/.claude/rules/outputty-code.md` whole. Its headings are the audit's rule groups: **Exploring**, **Orchestrators and steps**, **Structure**, **Names**, **Docstrings and comments**, **Tests**. A heading found there and missing from this list is a rule group all the same.
 - [ ] 2. Read the rule file of each language in scope, such as `~/.claude/rules/outputty-typescript.md`; each of its headings is a rule group too.
-  - A language with no rule file is held to the general rules alone, and the report says so.
-- [ ] 3. Read the project's `CLAUDE.md` and the rule files it names; each of their headings is a rule group. Its **Language** section is the first source of names.
-  - Where the file disagrees with a rule, it wins and the report names the line.
-- [ ] 4. Take the standing lines the session started with. List each line that rules how a session behaves as not checked, with **Exploring**. Check each line that rules what is written in the code's comments and docstrings.
-- [ ] 5. Write every rule into the reply as one line: its group and its opening words. That list is the checklist the report answers, rule by rule.
-- [ ] 6. Set the scope: what the user named. With nothing named, ask which folders with one `AskUserQuestion`, four per call, offering the places the project's `CLAUDE.md` gives for source and tests.
-- [ ] 7. List the files in scope by language, leaving out generated, vendored and built files, and name what was left out.
-  - A scope too large to read in one session is split by folder, one fresh reader agent each. Its brief gives the paths of the rule files, its files, the facts from step 8 and the shape of a finding and of a question; it edits nothing, assumes nothing and returns its questions.
-- [ ] 8. List the facts a tool can state, each with the command that produced it, and write them to a scratch file in the scratch folder the project's `CLAUDE.md` names: each class's and module's public surface from the compiler's emitted declarations or the language server; the names declared for each type and concept, tallied; what the repo's linter and compiler already report.
-- [ ] 9. Read every file. Judge **Structure**, **Docstrings and comments** and **Tests** by reading, with references from the language server; **Names** from the tally, against the **Language** section first.
-  - Record each discrepancy as a finding under the group of the rule it quotes, and each unclear case as a question, per the Do lines.
-- [ ] 10. Put every question to the user with `AskUserQuestion`, four per call, each naming its `file:line` and offering its readings as the options, with what each reading would make of the code.
-  - An answer turns the question into a finding or drops it. A question left open stays open in the report, and nothing that depends on it enters the plan.
-  - Where the session cannot ask, the report lists the questions instead.
-- [ ] 11. Report in the shape of [references/report.md](references/report.md).
+- [ ] 3. A language with no rule file is held to the general rules alone, and the report says so.
+- [ ] 4. Read the project's `CLAUDE.md` and the rule files it names; each of their headings is a rule group. Its **Language** section is the first source of names.
+- [ ] 5. Where the file disagrees with a rule, it wins and the report names the line.
+- [ ] 6. Take the standing lines the session started with. List each line that rules how a session behaves as not checked, with **Exploring**. Check each line that rules what is written in the code's comments and docstrings.
+- [ ] 7. Write every rule into the reply as one line: its group and its opening words. That list is the checklist the report answers, rule by rule.
+- [ ] 8. Set the scope: what the user named. With nothing named, ask which folders with one `AskUserQuestion`, four per call, offering the places the project's `CLAUDE.md` gives for source and tests.
+- [ ] 9. List the files in scope by language, leaving out generated, vendored and built files, and name what was left out.
+- [ ] 10. A scope too large to read in one session is split by folder, one fresh reader agent each. Its brief gives the paths of the rule files, its files, the facts from step 11 and the shape of a finding and of a question; it edits nothing, assumes nothing and returns its questions.
+- [ ] 11. List the facts a tool can state, each with the command that produced it, and write them to a scratch file in the scratch folder the project's `CLAUDE.md` names: each class's and module's public surface from the compiler's emitted declarations or the language server; the names declared for each type and concept, tallied; what the repo's linter and compiler already report.
+- [ ] 12. Read every file. Judge **Structure**, **Docstrings and comments** and **Tests** by reading, with references from the language server; **Names** from the tally, against the **Language** section first.
+- [ ] 13. Record each discrepancy as a finding under the group of the rule it quotes, and each unclear case as a question, per the Do lines.
+- [ ] 14. Put every question to the user with `AskUserQuestion`, four per call, each naming its `file:line` and offering its readings as the options, with what each reading would make of the code.
+- [ ] 15. An answer turns the question into a finding or drops it. A question left open stays open in the report, and nothing that depends on it enters the plan.
+- [ ] 16. Where the session cannot ask, the report lists the questions instead.
+- [ ] 17. Report in the shape of [references/report.md](references/report.md).
 
 ## Do
 

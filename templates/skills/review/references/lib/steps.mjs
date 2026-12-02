@@ -1,7 +1,7 @@
 /** The steps of the review skill each mode must show, so the build can see which one a report skipped. */
 
 /** Step numbers of the review skill's Steps per mode; the post and the status script add their own. */
-export const REQUIRED_STEPS = { review: [2, 3], docs: [2, 7], master: [2, 4, 5], recheck: [8, 9] };
+export const REQUIRED_STEPS = { master: [2, 3, 4], recheck: [6, 7] };
 
 /** The required steps a list of {step, did, evidence} does not show: no entry, or one without its did or evidence. */
 export function missingSteps(mode, steps) {

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Pins a PR's head and prints its commits, the diff's counts, the pre-flight stops and the reasons a master review is advised.
+ * Pins a PR's head and prints its commits, the diff's counts and the pre-flight stops.
  *
- * Usage: node facts.mjs <pr> <base> [master]
+ * Usage: node facts.mjs <pr> <base>
  *
- * Why it exists: a model never counts commits or code lines; this script does. In `master` mode the stops are ignored, because the commits were checked layer by layer.
+ * Why it exists: a model never counts commits or code lines; this script does.
  */
 import { run } from "./lib/github.mjs";
 import {
@@ -16,7 +16,7 @@ import {
   isTestPath,
   totalCodeLines,
 } from "./lib/diff.mjs";
-import { applyMaster, masterReasons, preflightStops, stopReport } from "./lib/preflight.mjs";
+import { preflightStops, stopReport } from "./lib/preflight.mjs";
 import { print } from "./lib/print.mjs";
 
 export function commandFacts(pr, base) {
@@ -61,18 +61,15 @@ export function commandFacts(pr, base) {
     facts,
     codeLines: totalCodeLines(commits),
     stops: preflightStops(commits),
-    masterAdvised: masterReasons(commits, facts),
   };
 }
 
-function describeFacts(facts, mode) {
-  // The master review ignores the stops: its commits were already checked layer by layer.
-  if (mode === "master") return applyMaster(facts);
+function describeFacts(facts) {
   // A stop tells the build what to split, in the same report shape as a review.
   if (facts.stops.shas.length) return { ...facts, ...stopReport(facts.stops) };
   return facts;
 }
 
-const [pr, base, mode] = process.argv.slice(2);
-if (!pr || !base) throw new Error("usage: facts.mjs <pr> <base> [master]");
-print(describeFacts(commandFacts(pr, base), mode));
+const [pr, base] = process.argv.slice(2);
+if (!pr || !base) throw new Error("usage: facts.mjs <pr> <base>");
+print(describeFacts(commandFacts(pr, base)));

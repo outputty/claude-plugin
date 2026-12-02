@@ -19,14 +19,12 @@ sequenceDiagram
     O->>B: goal and feature branch
     Note over B: ticket not ready: its own plan session, then the next ticket
     O-->>U: sent back to /plan
-    Note over B: small commits, simplify, PR into feature/refunds
-    B->>G: review subagent: pre-flight script, then the quick review, one thread per finding
-    B-->>B: lists every thread the review raised
-    G-->>B: F1 src/orders/refund.ts:41, where did RefundState come from?
-    B->>G: Fixed in abc123, or a reply with a pointer
-    B->>G: recheck subagent resolves what is fixed and reopens the rest
-    Note over B: typecheck last, docs layer
-    B->>G: docs check, then a recheck
+    Note over B: small commits, simplify, typecheck last, docs layer, PR into feature/refunds
+    B->>G: review subagent: pre-flight script, then the master review, findings recorded in a file
+    B-->>B: lists every finding the review recorded
+    B-->>B: F1 src/orders/refund.ts:41, where did RefundState come from?
+    B->>B: Fixed in abc123, or an answer with a pointer
+    B->>B: recheck subagent closes what is fixed and keeps the rest
     B->>O: READY with the classifier lines
     O->>U: merge this PR, or everything?
     U->>O: merge everything
@@ -38,7 +36,7 @@ sequenceDiagram
     O->>U: merged
 ```
 
-Each lane but the last is a session. The last is the PR on GitHub, which holds the review's threads.
+Each lane but the last is a session. The last is the PR on GitHub, which holds the code and nothing of the review.
 
 - `/research` and `/prototype` run in their own tabs. `/research` ends in a document that `/plan` reads, and `/prototype` ends in a branch that `/plan` reads.
 - `/plan` files tickets that state the why and the end state, never the how.
@@ -101,7 +99,7 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 
 ### Building
 
-`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts an Opus ticket agent, also at medium effort, for each ticket, or a Sonnet one, with a Sonnet quick review and no master review, for a ticket planning marked `simple`; a ticket marked `high` gets an Opus review on high effort that may start one subagent per dedicated piece of code. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
+`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts an Opus ticket agent, also at medium effort, for each ticket, or a Sonnet one, with a Sonnet review, for a ticket planning marked `simple`; a ticket marked `high` gets an Opus review on high effort that may start one subagent per dedicated piece of code. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
 
 - The `tracker` skill lists what is open, with blockers and priority, and prints the goal line for one ticket and a loop goal line over every buildable ticket. A named set of tickets gets its own line.
 - The build session is a coordinator with a small context: before each ticket it has two read-only Sonnet subagents compare it with the queue and with the feature branch, and a ticket that no longer makes sense goes back to planning with its Why and What. A ticket agent, its own subagent, builds the ticket and starts the review subagents. The session prints a one-line feed of each milestone, merges, closes the ticket, adds a line to the batch PR's ledger, and answers questions about the ticket being built; I steer it from there.
@@ -133,29 +131,27 @@ One tab per workspace shows the orchestrator on the left and the builders stacke
 - Agent names carry the repo's name as a prefix, such as `shop-orchestrator` and `shop-builder-1`, because herdr agent names are unique across every workspace; the box above shows the roles.
 - The first session in a repo's own checkout, with no orchestrator of that repo in `herdr agent list`, renames itself `<repo>-orchestrator`. It starts plan and build sessions, hears each build's `READY`, tells me, and merges the feature branch into `main` when I say.
 - A builder that finds no `orchestrator` starts one before it sends `READY`.
-- A builder and its ticket agents never ask me in their own context. A question, from a stop condition or a review thread that needs my decision, goes to a background question session in its own tab, which asks me, files no ticket and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
+- A builder and its ticket agents never ask me in their own context. A question, from a stop condition or a review finding that needs my decision, goes to a background question session in its own tab, which asks me, files no ticket and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
 - Every builder starts with `--permission-mode bypassPermissions` and `--effort medium`; a plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` turns plan mode on.
 
 ### Reviewing
 
 A ticket agent reviews its own PR with the plugin's `review` agent, a subagent that preloads the review skill and takes only the mode, the PR, the base and the round as its prompt, so no second session runs. The subagent starts with an empty context, takes only the PR number and base branch from the ticket agent, and starts a further subagent only where a clean context or parallel reading pays for itself.
 
-- **The exact steps are scripts.** `facts.mjs` counts the commits and decides the stops and whether a master review is advised, `threads.mjs` lists every review thread against GitHub's own count, `post.mjs` posts the review, `settle.mjs` closes, keeps or reopens a thread, and `status.mjs` gives the verdict, so no model counts or lists them. It loads from the installed skill, never from the PR, so a builder cannot edit its own review.
+- **The exact steps are scripts.** `facts.mjs` counts the commits and decides the stops, `findings.mjs` lists every finding of the review, `post.mjs` records them in `tmp/review-<pr>.json`, `settle.mjs` closes, keeps, reopens or answers a finding, and `status.mjs` gives the verdict, so no model counts or lists them. It loads from the installed skill, never from the PR, so a builder cannot edit its own review.
 - **Pre-flight, always first.** The script stops the review when one commit is over 400 code lines or a message has no body saying why. The ticket agent redoes those commits, then starts the review again.
-- **Quick review, every PR.** The review subagent reads the diff at face value, in about a minute, and starts no further subagent. It asks four things: is a documented rule broken, does each new pattern follow a sibling, is anything more complex than the change needs, are the checks green. It does not read the ticket or judge the plan.
-- **Master review, once per ticket.** After the ticket's last PR and its docs layer, the big-picture review: the review subagent reads the six axes itself, one after another, each with a numbered brief and one shared contract, and also checks criteria, leftovers, cross-layer conflicts, scope and order. A ticket of several PRs always gets it. A ticket of one PR gets it when the script advises it (80 code lines or more, more than 3 test files, 2 files added, 2 new exports or a new dependency) or the build judges it reaches past its own files; a very small, self-contained ticket keeps the quick review and gets one full run of the project's checks instead.
-- **The judge, in the master review.** The review subagent itself, which can consult the advisor once, assumes the builder lies and opens every cited source. It clears a finding only on a source it opened, and keeps the questions it would have asked the builder. Then it revisits the plan: does the solution still make sense, is there an abstraction or simplification now, does another open ticket overlap. A plan finding becomes a needs-planning ticket with its own plan session, not a thread.
-- **Threads.** Each finding is a thread on the PR, and so is each valid question:
+- **Master review, once per ticket.** After the ticket's last PR and its docs layer, the big-picture review: the review subagent reads the seven axes itself, one after another, each with a numbered brief and one shared contract (Standards, Spec, Correctness, Provenance, Tests, Simplicity and Docs), and also checks criteria, leftovers, cross-layer conflicts, scope and order. Every ticket gets it, a `simple` one on Sonnet. There is no per-PR quick review and no separate docs run.
+- **The judge, in the master review.** The review subagent itself, which can consult the advisor once, assumes the builder lies and opens every cited source. It clears a finding only on a source it opened, and keeps the questions it would have asked the builder. Then it revisits the plan: does the solution still make sense, is there an abstraction or simplification now, does another open ticket overlap. A plan finding becomes a needs-planning ticket with its own plan session, not a finding.
+- **Findings.** Each finding, and each valid question, is a block in the review's report and in `tmp/review-<pr>.json`; nothing is written to GitHub:
 
 ```text
-[review F3 provenance] src/orders/refund.ts:41 adds RefundState; no ticket line, plan line or sibling names it.
+F3 provenance src/orders/refund.ts:41 adds RefundState; no ticket line, plan line or sibling names it.
 Q: where did RefundState come from? Source or no proof.
 ```
 
-- The ticket agent posts no plan: it reads the ticket, checks it for drift and builds. The review subagent returns a report that lists every thread it raised, one line each, and the next step; the ticket agent prints the report before it works on any thread.
-- The ticket agent fixes with one commit per fix and replies in the thread with the commit or one pointer, or `no proof` and removes the change. It never resolves a thread.
-- **Closing.** Only a recheck closes a thread. A fresh recheck subagent lists every review thread, opens the source at the new head, resolves the thread whose fix it verified, replies on the one it did not and leaves it open, and reopens one the ticket agent resolved. Past ten threads it starts one checker per ten, grouped by file. It adds at most three new threads, only on lines the fixes changed, so the count does not grow. A round has no limit, but it never runs needlessly: one starts only after a fix or a reply landed on a thread the last round left open, and `idle` means none did. The coordinator sends `READY` when the last recheck says `clean`, or `idle` with every open thread waiting on a question session, and names those threads in it.
-- **Docs check.** After the docs layer, the review subagent checks the documentation against the diff, as its own run with its own `D<n>` threads.
+- The ticket agent posts no plan: it reads the ticket, checks it for drift and builds. The review subagent returns a report that lists every finding it recorded, one block each, and the next step; the ticket agent prints the report before it works on any finding.
+- The ticket agent fixes with one commit per fix and answers the finding with the commit or one pointer, or `no proof` and removes the change. It never closes a finding.
+- **Closing.** Only a recheck closes a finding. A fresh recheck subagent lists every finding, opens the source at the new head, closes the finding whose fix it verified, keeps the one it did not with what is still wrong, and reopens a closed one that broke again. It adds at most three new findings, only on lines the fixes changed, so the count does not grow. A round has no limit, but it never runs needlessly: one starts only after a fix commit or an answer landed on a finding the last round left open, and `idle` means none did. The coordinator sends `READY` when the last recheck says `clean`, or `idle` with every open finding waiting on a question session, and names those findings in it.
 
 ### The merge rule
 
