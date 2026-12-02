@@ -24,7 +24,7 @@ Then do what its `next` says: it names the commits to split, the findings to add
 
 - Address every finding, listed with `node ~/.claude/skills/outputty-review/references/findings.mjs <pr>`: fix it with one commit per fix, judge the changed-files test output, and push.
 - Answer a fixed finding with `node ~/.claude/skills/outputty-review/references/settle.mjs reply <pr> <tag> "Fixed in <sha>: <file:line>"`.
-- Answer a wrong finding with the pointer that shows it wrong, the same way. Answer a question in a finding the same way.
+- Answer a wrong finding with the pointer that shows it wrong, the same way. Answer a question in a finding the same way. A finding about work outside the ticket's Implementation criteria, never a defect in code the PR adds, is answered `deferred to #<m>`, once that ticket is filed, per Amend or defer in `blocked.md`.
 - A finding a report names as waiting on the user goes to a question session at once, before the next fix or recheck; the other findings continue.
 - Check a fix that changes behaviour against the user docs the project's `CLAUDE.md` names.
 - A `stack` ticket commits each fix on the branch of the layer that owns the file, and rebases the stack with `layer.mjs restack --base <base> --top <top branch> --changed <that layer's branch>`.
@@ -34,4 +34,4 @@ Then do what its `next` says: it names the commits to split, the findings to add
 
 ## Plan findings
 
-File each plan finding (`P<n>`) as a `needs-planning` ticket with its own plan session, and close the draft PR of a `stack` ticket when the recheck says `clean`.
+Amend or defer each plan finding (`P<n>`) per Amend or defer in `blocked.md`, and close the draft PR of a `stack` ticket when the recheck says `clean`.

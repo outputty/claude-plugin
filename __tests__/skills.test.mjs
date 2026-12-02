@@ -263,7 +263,7 @@ describe("no prescribed layout", () => {
 
   test("plan writes its record only at go, and no other skill points at plans/", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
-    assert.match(plan, /Edit no repo file and file no ticket until the user says go/);
+    assert.match(plan, /Edit no repo file and file no ticket before the user has settled the draft's behaviour/);
     const pointers = shipped
       .filter((file) => !/skills\/plan\/|skills\/init\/|README\.md$|ISSUE_TEMPLATE/.test(file))
       // The session folder `~/.claude/projects/<project>/plans/` is outside the repo, so it is no pointer.
@@ -414,8 +414,8 @@ describe("no prescribed layout", () => {
       build,
       /record it with `feed\.mjs report <n> "review returned" <file>`, whatever its size and also at 0 findings, so the coordinator shows the user the work left/,
     );
-    assert.match(build, /File none while building/);
-    assert.match(build, /once the PR is open or merged/);
+    assert.match(build, /File each deferred part yourself as a `ready` ticket/);
+    assert.match(build, /Deferred: <part> - #<m>/);
     assert.match(build, /Don't close or reopen a finding: only the review's recheck does/);
     assert.match(build, /which posts the `needs-planning:` comment/);
     assert.match(build, /Send a ticket back, cut or halted with `tickets\.mjs send-back <n>/);
@@ -645,7 +645,7 @@ describe("the review subagent reads every axis itself", () => {
     const build = buildSkillText();
     assert.match(build, /Settle each ruling its body leaves open per/);
     assert.match(build, /recording `Inferred: <ruling> - <source>`/);
-    assert.match(build, /only when a ruling changes a core premise of the product/);
+    assert.match(build, /only when a ruling contradicts a core premise of the product/);
     assert.match(build, /or a ruling no source settles has several answers/);
     assert.match(
       build,
@@ -659,7 +659,7 @@ describe("the review subagent reads every axis itself", () => {
     assert.match(build, /A changed snapshot alone proves nothing: read it in context/);
     assert.match(
       build,
-      /The user decides, so send the ticket back, when the ruling changes a core premise of the product/,
+      /The user decides, so send the ticket back, only when the ruling contradicts a core premise of the product/,
     );
   });
 
@@ -1323,7 +1323,7 @@ describe("plan checks the draft with the advisor before it files", () => {
 
     assert.match(plan, /\n- \[ \] \d+\. On the user's yes to the draft, call `advisor` before filing/);
     assert.ok(at("Size the work against one build") < at("call `advisor` before filing"));
-    assert.ok(at("call `advisor` before filing") < at("On the user's go, file the ticket"));
+    assert.ok(at("call `advisor` before filing") < at("File the ticket per the `tracker` skill, with its blockers"));
     assert.match(plan, /smallest that fixes the root cause/);
   });
 });

@@ -48,7 +48,7 @@ A session whose own agent, found in `herdr agent list` by `$HERDR_PANE_ID`, is n
 - When every ticket of a batch is in its feature branch, open the branch's PR into `main` with `gh pr create --base main --head feature/<slug> --title "<title>" --body-file tmp/pr.md`.
 - When the user said "merge everything", merge that PR yourself and tell the user; otherwise tell the user and ask.
 - A merge that deploys waits for the user's yes.
-- Build, edit and review nothing.
+- Build and edit nothing, and review nothing: merge the feature branch's PR as it is, with no review and no review session, unless the user asks for a full review.
 
 ## Do
 

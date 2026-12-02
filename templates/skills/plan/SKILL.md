@@ -39,9 +39,9 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 23. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
 - [ ] 24. On a no, go back to the step the objection reopens, redraft, and ask again.
 - [ ] 25. On the user's yes to the draft, call `advisor` before filing: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
-- [ ] 26. Show what it found, redraft, and ask again; file only on the user's yes to the redraft.
+- [ ] 26. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
 - [ ] 27. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
-- [ ] 28. On the user's go, file the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board.
+- [ ] 28. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board.
 - [ ] 29. A resumed ticket is edited in place and returned from planning.
 - [ ] 30. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
 - [ ] 31. Delete the scratch file. Report the ticket number and its blockers.
@@ -72,7 +72,8 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 ## Do
 
 - Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Plan nothing that contradicts it, and settle each ruling by it.
-- Edit no repo file and file no ticket until the user says go.
+- Edit no repo file and file no ticket before the user has settled the draft's behaviour (step 23).
+- Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on, with no request for the user's confirmation.
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
 - Offer a widening of scope as its own ticket and keep this one to the idea.
 - Send a codebase hunt to the `Explore` agent and research to `WebFetch`, and keep asking the questions that do not depend on them.

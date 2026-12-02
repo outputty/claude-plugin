@@ -51,7 +51,7 @@ The ticket agent starts the review subagent; the subagent runs the rest. Copy th
 - **Pre-flight** - the check, in `facts.mjs`, of the commits before the review starts: none is over 400 code lines, and each message has a body that says why; whether a commit does one action is the judge's call.
 - **Finding** - one problem the review recorded in `tmp/review-<pr>.json`, opened by the master review and closed only by a recheck; its tag is `F3`, a recheck's new ones `N1`.
 - **Master review** - the review of the whole ticket, once, after its last PR and its docs layer: the seven axes, the judge, and a revisit of the plan; a stack ticket reviews a draft PR that shows the whole diff.
-- **Plan revisit** - the master review's question of whether the ticket's solution still makes sense given what exists and the other open tickets; a finding there becomes a `needs-planning` ticket, not a finding.
+- **Plan revisit** - the master review's question of whether the ticket's solution still makes sense given what exists and the other open tickets; a finding there is amended into the ticket or deferred to a new one, not recorded as a finding.
 - **Recheck** - the small review that opens the source behind each open finding and the fix commits, and closes, keeps or reopens findings.
 - **Judge** - the review subagent's own pass in a master review: it opens every cited source, drops what fails, writes the valid questions and consults the advisor once when a finding is architectural or contested.
 - **Docs** - the axis asking whether the documentation matches what the diff changed.
