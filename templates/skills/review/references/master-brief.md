@@ -15,7 +15,6 @@ Report a finding only where the diff of the whole ticket changed the line, and a
 After the judge, you alone answer these, from the ticket and its plan comment, the open tickets (`gh issue list --state open` and the bodies of those that name the same files, terms or layers) and the code at the head:
 
 - Does the way this ticket was solved still make sense, now that it is built?
-- When the repo has a `principles.md`, does the solution move the code toward its desired future state, and not away from it? Code that is merely behind it is not a finding.
 - Given what the build changed and what the other open tickets will change, is there an abstraction or a simplification that would replace part of this solution or of a sibling ticket?
 - Does another open ticket now overlap with this one, contradict it, or become unnecessary?
 

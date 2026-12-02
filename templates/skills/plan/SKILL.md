@@ -14,7 +14,7 @@ Or, on `question <k> from <builder>: <question>`, a **Question mode** run: one a
 
 Copy this checklist into your first reply and tick each item as it lands:
 
-- [ ] 1. Read the docs and rules the project's `CLAUDE.md` names that the idea touches.
+- [ ] 1. Read `principles.md`, then the docs and rules the project's `CLAUDE.md` names that the idea touches; flag a contradiction with a principle at once, per the Do list.
 - [ ] 2. `/plan <n>`: read the ticket and its comments per the `tracker` skill; the last comment, headed `needs-planning:`, holds the **Why** the build could not go on and the **What** the ticket now needs. Open the first round with them; the Why and What in the prompt summarise that comment.
 - [ ] 3. `/plan prototype/<name>`: read the branch's diff against `main`, its tests and its stubs, the lines marked `TODO: stub`. The tests are the requirements the user saw working; each stub is a decision for the interview.
 - [ ] 4. Map the idea as a tree of decisions, each branching into the decisions that depend on it, and open every round with it in the shape of [references/decision-tree.md](references/decision-tree.md).
@@ -71,8 +71,10 @@ On `/plan question <k> from <builder>: <question>`, ask the user that one questi
 
 ## Do
 
-- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Plan nothing that contradicts it, and settle each ruling by it.
-- Edit no repo file and file no ticket before the user has settled the draft's behaviour (step 23).
+- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code, but a principle is never changed by a plan, a build or a review, only by the user's explicit say. Settle each ruling by it.
+- When the idea, or a ticket you resume, contradicts a principle, say so in your first reply, quoting the principle line and the part that contradicts it, and make the principle the tree's first decision: the user keeps it and the idea changes, or the user agrees a new principle.
+- Write an agreed new principle into `principles.md` in a PR of its own, merged before the ticket is filed and never inside a ticket's PR, and file no ticket that contradicts `principles.md` as it stands: such a ticket is invalid until then.
+- Edit no repo file, except `principles.md` once the user agreed a change to it, and file no ticket before the user has settled the draft's behaviour (step 23).
 - Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on, with no request for the user's confirmation.
 - Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
 - Offer a widening of scope as its own ticket and keep this one to the idea.

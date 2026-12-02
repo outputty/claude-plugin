@@ -61,7 +61,7 @@ function commandPost(pr, file) {
       shown,
       input.letter,
       input.plan || [],
-      [...input.steps, { step: 5, did: "wrote the findings", evidence: statePath(pr) }],
+      [...input.steps, { step: 6, did: "wrote the findings", evidence: statePath(pr) }],
       first,
     ),
   };

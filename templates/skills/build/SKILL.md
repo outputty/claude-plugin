@@ -22,7 +22,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 8. With no buildable ticket left, wait for the plan session's `ANSWER` or its filed ticket, and list again.
 - [ ] 9. Run `feed.mjs tail` under the `Monitor` tool and say each line it prints in one line.
 - [ ] 10. When a line names a report, print that file whole and unshortened, at 0 findings too, so the user sees the work left, each change with its link, its code and its test.
-- [ ] 11. When the agent returns, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
+- [ ] 11. When the agent returns `HALT <n>`, merge nothing and take the next buildable ticket: its plan session returns it `ready`. When the agent returns anything else, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
 - [ ] 12. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`. A `stack` ticket sends one `READY` for its top PR and merges the stack from it.
 - [ ] 13. With no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt.
 - [ ] 14. Check that each ticket the agent returned as `Deferred:` is `ready`, file its remaining ideas and distractions as `needs-planning` tickets per the `tracker` skill with no plan session, say each in one line, and follow none of them.

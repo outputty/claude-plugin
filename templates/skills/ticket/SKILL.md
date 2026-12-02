@@ -16,7 +16,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 2. Run its **How to validate** before the first edit.
 - [ ] 3. Stop at a ticket labelled `spike`: run it, comment the findings, ship no code.
 - [ ] 4. Settle each ruling its body leaves open per [references/blocked.md](references/blocked.md), recording `Inferred: <ruling> - <source>`. Amend this ticket or defer a part of it, per [references/blocked.md](references/blocked.md#amend-or-defer), instead of asking.
-- [ ] 5. Send the ticket back, per the same file, only when a ruling contradicts a core premise of the product, or when it has no **How to validate**.
+- [ ] 5. Send the ticket back, per the same file, only when it has no **How to validate**, or when step 7 says so.
 - [ ] 6. Run `drift.mjs <n>`, which lists each path the ticket names as changed, unchanged or gone since its **Drafted against** commit.
 - [ ] 7. A premise that fails on behaviour or shape sends the ticket back, per step 5; a count that moved never does. Post no plan.
 - [ ] 8. Claim the ticket with `tickets.mjs claim <n>` and move it with `board.mjs move <n> "in progress"`.
@@ -33,7 +33,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 19. Delete the ticket's entry from the not-built-yet doc, write what shipped into the doc users rely on, and fix each **Language** term the build made stale.
 - [ ] 20. When the ticket's ruling departs from a line of `~/.claude/rules/outputty-*.md`, add one line to the repo's `CLAUDE.md` naming that line and the departure.
 - [ ] 21. After the docs layer, start a review subagent per the `review` skill on the ticket's PR, on Sonnet when the ticket's **Complexity** is `simple`, on Opus otherwise, and for a `high` ticket with `effort: "high"` and `, complexity high` added to its prompt.
-- [ ] 22. Sense-check its report, answer every finding and recheck until `clean`, per [references/review-loop.md](references/review-loop.md).
+- [ ] 22. Sense-check its report, answer every finding and recheck until `clean`, per [references/review-loop.md](references/review-loop.md). A `HALT` report pauses the ticket, per [references/blocked.md](references/blocked.md#principles-halt).
 - [ ] 23. Run every Implementation-criteria case and the **How to validate**, and paste each real output into the PR's **Solution** (a `stack` ticket: the top PR).
 - [ ] 24. A failing case goes back to step 15. Go on only when every case passes and the stub list in [references/branches-and-prs.md](references/branches-and-prs.md) prints nothing.
 - [ ] 25. Report in the shape of [references/report.md](references/report.md), and offer `/outputty:dream` in one line, naming the workflow change that would have prevented the complexity found in step 17.

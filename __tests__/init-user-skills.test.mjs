@@ -55,6 +55,18 @@ describe("init copies the user skills into ~/.claude/skills as a git repo", () =
     assert.equal(git(repo, "status", "--porcelain"), "");
   });
 
+  test("a template change the user's copy already holds is reported as applied, with no diff", () => {
+    const home = scratch();
+    const templates = join(home, "templates");
+    const repo = join(home, "skills");
+    writeTemplate(templates, "step one");
+    run("bash", [SYNC, "skills", templates, repo, "0.180.0"]);
+    writeFileSync(join(repo, "outputty-plan/SKILL.md"), "---\nname: plan\n---\nstep two\n");
+    writeTemplate(templates, "step two");
+    const report = run("bash", [SYNC, "skills", templates, repo, "0.181.0"]);
+    assert.equal(report, "template: offers from 0.181.0 already applied in your copy");
+  });
+
   test("a rules folder keeps outputty-code.md and nothing else", () => {
     const home = scratch();
     const templates = join(home, "rules-src");

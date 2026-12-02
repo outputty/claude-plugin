@@ -263,7 +263,10 @@ describe("no prescribed layout", () => {
 
   test("plan writes its record only at go, and no other skill points at plans/", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
-    assert.match(plan, /Edit no repo file and file no ticket before the user has settled the draft's behaviour/);
+    assert.match(
+      plan,
+      /Edit no repo file, except `principles\.md` once the user agreed a change to it, and file no ticket before the user has settled the draft's behaviour/,
+    );
     const pointers = shipped
       .filter((file) => !/skills\/plan\/|skills\/init\/|README\.md$|ISSUE_TEMPLATE/.test(file))
       // The session folder `~/.claude/projects/<project>/plans/` is outside the repo, so it is no pointer.
@@ -435,14 +438,14 @@ describe("no prescribed layout", () => {
       { step: 2, did: "ran facts.mjs", evidence: "3 commits, 1 stop-free" },
       { step: 3, did: "read the diff", evidence: "a.ts:12, b.ts:40" },
     ];
-    assert.deepEqual(steps.missingSteps("master", [...shown, { step: 4, did: "judged", evidence: "F1 dropped" }]), []);
+    assert.deepEqual(steps.missingSteps("master", [...shown, { step: 5, did: "judged", evidence: "F1 dropped" }]), []);
     // A step with no entry, and one with an empty evidence, both count as skipped.
-    assert.deepEqual(steps.missingSteps("master", [shown[0], shown[1]]), [4]);
+    assert.deepEqual(steps.missingSteps("master", [shown[0], shown[1]]), [5]);
     assert.deepEqual(
       steps.missingSteps("master", [shown[0], { step: 3, did: "read the diff", evidence: " " }]),
-      [3, 4],
+      [3, 5],
     );
-    assert.deepEqual(steps.missingSteps("recheck", shown), [6, 7]);
+    assert.deepEqual(steps.missingSteps("recheck", shown), [7, 8]);
     assert.throws(() => steps.missingSteps("quick", shown), /unknown mode quick/);
     assert.deepEqual(steps.renderSteps(shown), [
       "Step 2: ran facts.mjs - 3 commits, 1 stop-free",
@@ -533,10 +536,7 @@ describe("no prescribed layout", () => {
     assert.deepEqual(pr.preflightStops([commit("only", true, 384), commit("b", true, 361)]).shas, []);
     assert.deepEqual(pr.preflightStops([commit("only", true, 145)]).shas, []);
 
-    assert.match(
-      pr.postReport([], "F", [{ claim: "c. x" }]),
-      /P1 plan: c[\s\S]*File each P<n> as a needs-planning ticket/,
-    );
+    assert.match(pr.postReport([], "F", [{ claim: "c. x" }]), /P1 plan: c[\s\S]*Amend the ticket for each P<n>/);
 
     assert.equal(pr.countCodeLines("3\t1\tsrc/a.ts\n10\t0\tsrc/a.test.ts\n5\t5\tREADME.md\n-\t-\timg.png"), 4);
     assert.equal(pr.countNewExports("+export const a = 1;\n+const b = 2;\n+pub fn c() {}"), 2);
@@ -645,7 +645,7 @@ describe("the review subagent reads every axis itself", () => {
     const build = buildSkillText();
     assert.match(build, /Settle each ruling its body leaves open per/);
     assert.match(build, /recording `Inferred: <ruling> - <source>`/);
-    assert.match(build, /only when a ruling contradicts a core premise of the product/);
+    assert.match(build, /Judge no ruling, ticket or change against `principles\.md`: the planner and the review do/);
     assert.match(build, /or a ruling no source settles has several answers/);
     assert.match(
       build,
@@ -655,12 +655,36 @@ describe("the review subagent reads every axis itself", () => {
       readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8"),
       /Don't plan a refusal, validation, warning or guard rail that only protects the user from a misuse/,
     );
-    assert.match(build, /forces you to rewrite an existing test, not add one/);
-    assert.match(build, /A changed snapshot alone proves nothing: read it in context/);
-    assert.match(
-      build,
-      /The user decides, so send the ticket back, only when the ruling contradicts a core premise of the product/,
+    assert.match(build, /Send the ticket back, per the same file, only when it has no \*\*How to validate\*\*/);
+    assert.doesNotMatch(build, /contradicts a core premise/);
+  });
+
+  test("the review's Principles axis runs first, assumes cheating, and a violation halts the review and the build", async () => {
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const review = read("templates/skills/review/SKILL.md");
+    assert.match(review, /run the Principles axis first, by \[references\/principles-brief\.md\]/);
+    assert.match(review, /When step 3 found a violation, run none of them/);
+    assert.match(review, /Assume the build tried to cheat, circumvent or work around `principles\.md`/);
+    const brief = read("templates/skills/review/references/principles-brief.md");
+    assert.match(brief, /tried to cheat, circumvent or work around `principles\.md`: assume it did/);
+    assert.match(brief, /a test that holds a principle's behaviour rewritten, not added, so the change passes/);
+    assert.match(brief, /a changed line is a violation, whoever wrote it/);
+    const findings = await import(join(ROOT, "templates/skills/review/references/lib/findings.mjs"));
+    assert.equal(findings.decideVerdict(1, false, true), "halt");
+    assert.equal(findings.decideVerdict(1, true, true), "open");
+    assert.equal(findings.decideVerdict(0, false, true), "clean");
+    const payload = await import(join(ROOT, "templates/skills/review/references/lib/review-payload.mjs"));
+    const report = payload.postReport(
+      [{ axis: "principles", file: "a.ts", line: 1, claim: "c", evidence: "e", change: "x" }],
+      "F",
     );
+    assert.match(report, /^HALT - 1 finding recorded/);
+    assert.match(report, /Pause the ticket, send it back to planning with the finding as its Why/);
+    const ticket = read("templates/skills/ticket/references/blocked.md");
+    assert.match(ticket, /A review report that says `HALT` has a finding on `principles\.md`/);
+    const plan = read("templates/skills/plan/SKILL.md");
+    assert.match(plan, /contradicts a principle, say so in your first reply, quoting the principle line/);
+    assert.match(plan, /file no ticket that contradicts `principles\.md` as it stands/);
   });
 
   test("principles.md is required by the standing lines, drafted by init, and read by plan, build and review", () => {
@@ -670,21 +694,20 @@ describe("the review subagent reads every axis itself", () => {
       /Every repo holds `principles\.md` at its root, in no fixed format: a high-level description of the project, what is being built and what must be built, always written as the desired future state/,
     );
     assert.match(read("hooks/context.md"), /A repo without one gets it from `\/outputty:init`/);
+    assert.match(read("hooks/context.md"), /never imported by `CLAUDE\.md`/);
+    assert.match(read("skills/init/SKILL.md"), /Put no principle in it, and no pointer or import to `principles\.md`/);
     assert.match(
       read("skills/init/SKILL.md"),
-      /With no `principles\.md`, ask the user to describe the project in free form/,
+      /With no `principles\.md`, draft it from the repo: dispatch one `Explore` agent per source[^\n]*governing opening sentence per section[^\n]*never loaded at launch/,
     );
     assert.match(
       read("templates/skills/plan/SKILL.md"),
       /Read `principles\.md` first: it is the desired future state, so a ticket may be ahead of the code/,
     );
+    assert.match(buildSkillText(), /Judge no ruling, ticket or change against `principles\.md`/);
     assert.match(
-      buildSkillText(),
-      /The repo's `principles\.md`, the desired future state, which wins over the code and the tickets/,
-    );
-    assert.match(
-      read("templates/skills/review/references/master-brief.md"),
-      /When the repo has a `principles\.md`, does the solution move the code toward its desired future state/,
+      read("templates/skills/review/references/principles-brief.md"),
+      /Code that is merely behind `principles\.md` is not a violation/,
     );
   });
 
@@ -738,7 +761,7 @@ describe("the review subagent reads every axis itself", () => {
 
   test("the master review starts no reader and no checker", () => {
     const review = readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8");
-    assert.match(review, /review every axis yourself, one after another, each by its brief/);
+    assert.match(review, /review the seven other axes yourself, one after another, each by its brief/);
     assert.match(review, /Start no subagent, except the per-piece subagents of a `high` ticket's master review/);
     assert.doesNotMatch(review, /start the readers|one checker per ten/);
     assert.doesNotMatch(readFileSync(join(ROOT, "README.md"), "utf8"), /three Sonnet readers/);

@@ -30,7 +30,7 @@ Then do what its `next` says: it names the commits to split, the findings to add
 - A `stack` ticket commits each fix on the branch of the layer that owns the file, and rebases the stack with `layer.mjs restack --base <base> --top <top branch> --changed <that layer's branch>`.
 - Start a recheck subagent as `next` says, and record each recheck's report the same way, as `recheck`.
 - Start a recheck only when `status.mjs <pr> <round> --check` says `open`, which it does after a fix commit or an answer landed on a finding the last round left open; on `idle`, start none. Only the recheck closes a finding.
-- Return to the coordinator when the last recheck says `clean`, or says `idle` with every open finding waiting on a question session, and name those findings in your return.
+- Return to the coordinator when the last recheck says `clean`, or says `idle` with every open finding waiting on a question session, and name those findings in your return. A `halt` verdict starts no recheck: the ticket is paused, per Principles halt in `blocked.md`.
 
 ## Plan findings
 
