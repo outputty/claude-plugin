@@ -51,4 +51,21 @@ Copy this checklist into your first reply and tick each item as it lands:
 - **<Term>** - <definition>.
 ```
 
+## The sorting step
+
+A step that sorts items names its scope, its classes and one action per class. Each class is a line `- <Class>: <definition>` and each action a line `- <Class>: <action>`, with the closing list under "Once this is done:".
+
+```markdown
+- [ ] 1. Take every <item> in <scope>.
+
+  Categorise each <item> as:
+  - <Class>: <definition>
+
+  For each <item>, take this action:
+  - <Class>: <action>
+
+  Once this is done:
+  - <the closing action>
+```
+
 documentation holds one `## <topic>` section per topic, each with a `### Do` list, then `## Validate`, a `- [ ]` checklist run against one file or section, then the Glossary; it has no Steps.
