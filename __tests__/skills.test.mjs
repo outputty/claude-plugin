@@ -1344,6 +1344,20 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
   }
 });
 
+describe("the Standards reader sorts every comment the diff adds", () => {
+  test("a tautology, an excuse and a stale comment are findings, and a decision record stays", () => {
+    const brief = readFileSync(join(ROOT, "templates/skills/review/references/standards-brief.md"), "utf8");
+    assert.match(
+      brief,
+      /Take every comment the diff adds or changes, except the docstring of an exported unit, one at a time, and sort it into one class/,
+    );
+    assert.match(brief, /Tautology: it restates what the code beside it shows\. Finding: delete it\./);
+    assert.match(brief, /Excuse: .*Finding: fix the implementation it excuses/);
+    assert.match(brief, /Stale: .*Finding: delete it\./);
+    assert.match(brief, /Decision record: .*Keep it, and report nothing\./);
+  });
+});
+
 describe("language use is a rule of the style, and every specific term is a line of context.md", () => {
   test("the style holds the language rule, context.md holds the plugin terms, and principles carry their terms to CLAUDE.md", () => {
     const read = (path) => readFileSync(join(ROOT, path), "utf8");

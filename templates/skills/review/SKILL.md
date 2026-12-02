@@ -52,7 +52,7 @@ The ticket agent starts the review subagent; the subagent runs the rest. Copy th
 - **Judge** - the review subagent's own pass in a master review: it opens every cited source, drops what fails, writes the valid questions and consults the advisor once when a finding is architectural or contested.
 - **Principles** - the axis asking how the build cheated, circumvented or worked around `principles.md`, which no ticket, plan or build may change; it runs first, and one violation halts the review and the build.
 - **Docs** - the axis asking whether the documentation matches what the diff changed.
-- **Standards** - the axis asking whether the diff follows the repo's documented code rules.
+- **Standards** - the axis asking whether the diff follows the repo's documented code rules and whether each comment it adds states a decision: a tautology, an excuse for a hack and a stale comment are findings.
 - **Spec** - the axis asking whether the diff does what the ticket asked, no more and no less.
 - **Correctness** - the axis asking whether the diff has bugs, and whether code that reads right compiles and types right.
 - **Provenance** - the axis asking where each new type, pattern, abstraction, dependency and file came from.
