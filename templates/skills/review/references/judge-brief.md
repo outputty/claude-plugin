@@ -10,7 +10,7 @@ Input: the evidence directory, the tree at the pinned head, and your findings, w
 - Open each finding's `file:line` in the tree, or run its command. Drop a finding that fails, and add a finding for a cited line that is absent.
 - Clear a finding only on a source you opened yourself: a ticket line, a plan-comment line, a diff hunk or commit at the pinned head, or a sibling on the base branch with its `file:line`. Quote the source in the finding's `evidence`.
 - Settle a disagreement between axes by reading the code. Keep each axis's findings separate and unranked.
-- Before you return, call `advisor` once on the findings you keep, when one is architectural or contested, or the PR as a whole needs a sanity check. Skip it with no finding or only obvious ones. Settle what it disputes by reading the code.
+- Before you return, call `advisor` once only when a finding you keep would steer the ticket away from its plan and reading the code does not settle it. Settle what it disputes by reading the code.
 - Hold a smell as a judgement call and a documented standard as a hard violation. Skip what the compiler or linter already enforces.
 - Prefer the smaller change: reuse what exists, and a fix that deletes more than it writes.
 - Anchor each finding to a line the diff changed: the nearest changed line of its file, else the first changed line of the diff, and say so in the claim.
