@@ -1344,6 +1344,31 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
   }
 });
 
+describe("a step that sorts items is a scope, its classes and one action per class", () => {
+  test("the template names the sorting step and the Standards, Provenance and Tests briefs follow it", () => {
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    assert.match(read("templates/skill-template.md"), /\n## The sorting step\n/);
+    assert.match(read("templates/skill-template.md"), /Categorise each <item> as:/);
+    for (const brief of ["standards", "provenance", "tests"]) {
+      const text = read(`templates/skills/review/references/${brief}-brief.md`);
+      assert.match(text, /Categorise each [a-z]+ as:/, brief);
+      assert.match(text, /For each [a-z]+, take this action:/, brief);
+      assert.match(text, /Once this is done:/, brief);
+    }
+  });
+});
+
+describe("the Standards reader sorts every comment the diff adds", () => {
+  test("a tautology, an excuse and a stale comment are findings, and a decision record stays", () => {
+    const brief = readFileSync(join(ROOT, "templates/skills/review/references/standards-brief.md"), "utf8");
+    assert.match(brief, /Take every comment the diff adds or changes, except the docstring of an exported unit\./);
+    assert.match(brief, /Tautology: restates what the code beside it shows/);
+    assert.match(brief, /Excuse: a finding, "fix the implementation it excuses"/);
+    assert.match(brief, /Tautology\/Stale: a finding, "delete the comment"/);
+    assert.match(brief, /Decision record: keep it and report nothing/);
+  });
+});
+
 describe("language use is a rule of the style, and every specific term is a line of context.md", () => {
   test("the style holds the language rule, context.md holds the plugin terms, and principles carry their terms to CLAUDE.md", () => {
     const read = (path) => readFileSync(join(ROOT, path), "utf8");
