@@ -15,7 +15,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 1. List the buildable tickets with `tickets.mjs list`, or take the tickets the goal names in the order given.
 - [ ] 2. Take the first ticket, plus every later one that overlaps none already taken: no blocker between them and no path or term two of them both name. Those run in parallel.
 - [ ] 3. Start the `outputty:ticket` agent in the background, named `ticket-agent-<n>`, with the prompt `ticket <n>, base <base>, feature <branch>, builder <your own name>`; your name is the one `herdr agent list` shows for `$HERDR_PANE_ID`.
-- [ ] 4. The agent runs on Opus; start it with `model: "sonnet"` when the ticket's **Complexity** is `simple`; start each agent of tickets running in parallel with `isolation: "worktree"`.
+- [ ] 4. The agent runs on Sonnet at low effort, as its own settings say; start it with `model: "opus"` when the ticket's **Complexity** is `high`; start each agent of tickets running in parallel with `isolation: "worktree"`.
 - [ ] 5. A `stack` ticket gets one agent per layer, `, layer <k>`, and you hold the stack's state.
 - [ ] 6. In the same turn start two read-only subagents on Sonnet, one per source, briefed by [references/validate-brief.md](references/validate-brief.md): the queue (the other open tickets) and the feature branch as it stands. Each returns `ok`, `outdated`, `done` or `duplicate`, with a quoted line.
 - [ ] 7. On anything but `ok` from either, `TaskStop` the agent, send the ticket back with `tickets.mjs send-back <n> --why … --what …` and the `herdr` skill's Plan case, say so in one line, and take the next buildable ticket.

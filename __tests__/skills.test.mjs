@@ -621,7 +621,7 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
     assert.match(build, /In the same turn start two read-only subagents on Sonnet/);
     assert.match(
       build,
-      /The agent runs on Opus; start it with `model: "sonnet"` when the ticket's \*\*Complexity\*\* is `simple`/,
+      /The agent runs on Sonnet at low effort, as its own settings say; start it with `model: "opus"` when the ticket's \*\*Complexity\*\* is `high`/,
     );
     assert.match(
       readFileSync(join(ROOT, "templates/ISSUE_TEMPLATE/task.md"), "utf8"),
@@ -642,8 +642,8 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
     assert.match(build, /Make every edit of a layer yourself/);
     assert.doesNotMatch(build, /Never compact between the PRs of a stack/);
     const agent = readFileSync(join(ROOT, "agents/ticket.md"), "utf8");
-    assert.match(agent, /^model: opus$/m);
-    assert.match(agent, /^effort: medium$/m);
+    assert.match(agent, /^model: sonnet$/m);
+    assert.match(agent, /^effort: low$/m);
     assert.match(agent, /^skills:\n  - outputty-ticket$/m);
     assert.ok(existsSync(join(ROOT, "templates/skills/build/references/validate-brief.md")));
   });

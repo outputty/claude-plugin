@@ -31,7 +31,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 15. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible.
 - [ ] 16. A ticket that sets a pattern shows the end state as its example.
 - [ ] 17. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it.
-- [ ] 18. Decide its **Complexity** the same way: `simple` when one Sonnet can build it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
+- [ ] 18. Decide its **Complexity** the same way: `simple` when a Sonnet review can check it from the criteria alone (one PR, no flag, a few lines in known places), `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
 - [ ] 19. Give the ticket the `stack` label only when the user said the build stacks, on your own call.
 - [ ] 20. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record.
 - [ ] 21. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`.
