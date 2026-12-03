@@ -57,10 +57,10 @@ labels: ready
 
 ### Implementation criteria
 
-<One checkable case per line, outcomes only: no file, symbol, seam, layer plan, library pick or count of call sites, files or tests; only a condition whose failure makes the ticket inadmissible.>
+<One checkable case per line, each with the case that fails before the build and passes after it, outcomes only: no file, symbol, seam, layer plan, library pick or count of call sites, files or tests; only a condition whose failure makes the ticket inadmissible.>
 
 - `<command>` prints `<expected output>`.
 - Gating: `none`, or `<FLAG_NAME>`.
-- Complexity: `simple`, `standard` or `high`.
+- Complexity: `standard` or `high`.
 - Base: `main`, or `prototype/<name>` - the branch on GitHub the build starts from.
 - Drafted against: the `main` commit the plan read, from `git rev-parse origin/main`.

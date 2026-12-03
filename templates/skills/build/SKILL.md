@@ -6,7 +6,7 @@ argument-hint: "<number> [<number>...]"
 
 # build
 
-`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: the ticket agents write the code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill and starts its own review subagents.
+`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: the ticket agents write the code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill and has the `advisor` review it.
 
 ## Steps
 
@@ -15,13 +15,13 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 1. List the buildable tickets with `tickets.mjs list`, or take the tickets the goal names in the order given.
 - [ ] 2. Take the first ticket, plus every later one that overlaps none already taken: no blocker between them and no path or term two of them both name. Those run in parallel.
 - [ ] 3. Start the `outputty:ticket` agent in the background, named `ticket-agent-<n>`, with the prompt `ticket <n>, base <base>, feature <branch>, builder <your own name>`; your name is the one `herdr agent list` shows for `$HERDR_PANE_ID`.
-- [ ] 4. The agent runs on Opus; start it with `model: "sonnet"` when the ticket's **Complexity** is `simple`; start each agent of tickets running in parallel with `isolation: "worktree"`.
+- [ ] 4. The agent runs on Sonnet at low effort, as its own settings say; start it with `model: "opus"` when the ticket's **Complexity** is `high`; start each agent of tickets running in parallel with `isolation: "worktree"`.
 - [ ] 5. A `stack` ticket gets one agent per layer, `, layer <k>`, and you hold the stack's state.
 - [ ] 6. In the same turn start two read-only subagents on Sonnet, one per source, briefed by [references/validate-brief.md](references/validate-brief.md): the queue (the other open tickets) and the feature branch as it stands. Each returns `ok`, `outdated`, `done` or `duplicate`, with a quoted line.
 - [ ] 7. On anything but `ok` from either, `TaskStop` the agent, send the ticket back with `tickets.mjs send-back <n> --why … --what …` and the `herdr` skill's Plan case, say so in one line, and take the next buildable ticket.
 - [ ] 8. With no buildable ticket left, wait for the plan session's `ANSWER` or its filed ticket, and list again.
 - [ ] 9. Run `feed.mjs tail` under the `Monitor` tool and say each line it prints in one line.
-- [ ] 10. When a line names a report, print that file whole and unshortened, at 0 findings too, so the user sees the work left, each change with its link, its code and its test.
+- [ ] 10. When a line names a report, print that file whole and unshortened, so the user sees the work left, each change with its link, its code and its test.
 - [ ] 11. When the agent returns `HALT <n>`, take the next buildable ticket: its plan session returns it `ready`. When the agent returns anything else, start the merge only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge, and the merge does not deploy: `layer.mjs merge <pr> [--stack]`, which also closes the ticket. Otherwise leave the PR open.
 - [ ] 12. Message `<orchestrator>` with `herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <the three lines>"` and no `--wait`. A `stack` ticket sends one `READY` for its top PR and merges the stack from it.
 - [ ] 13. With no `orchestrator` in `herdr agent list` for `$HERDR_WORKSPACE_ID`, start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt.
@@ -49,7 +49,7 @@ The user steers with `SendMessage` to `ticket-agent-<n>`; when the running agent
 - Leave `references/checks.mjs`, `references/drift.mjs` and `references/cleanup.mjs` to the ticket agent; the ticket and board commands are the `tracker` skill's scripts.
 - Act on a reconcile verdict by its kind: merge an open PR when a go-ahead is in force, send a claimed ticket with no PR back to planning or release it, reopen a ticket closed with no merged PR, write a missing ledger line.
 - When the user corrects the build in a way that matches a plan session this build started, send it there with `herdr agent prompt <plan agent> "<the correction>"`; any other correction stays with the build.
-- Per step 11, merge each ticket's PR into the feature branch as soon as its last recheck says `clean`.
+- Per step 11, merge each ticket's PR into the feature branch as soon as the ticket agent returns it.
 - Start each ticket from the feature branch as merged or from its **Base**, and keep the PRs of different tickets apart; a ticket running in parallel rebases onto the feature branch before its last recheck.
 - Keep your context small: hold the feed and the ledger, and compact with `/compact drop the work of ticket <n>` when it grows.
 - Leave every edit, layer and review to the ticket agent; you coordinate.

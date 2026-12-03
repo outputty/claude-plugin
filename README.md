@@ -19,12 +19,10 @@ sequenceDiagram
     O->>B: goal and feature branch
     Note over B: ticket not ready: its own plan session, then the next ticket
     O-->>U: sent back to /plan
-    Note over B: small commits, simplify, typecheck last, docs layer, PR into feature/refunds
-    B->>G: review subagent: pre-flight script, then the master review, findings recorded in a file
-    B-->>B: lists every finding the review recorded
+    Note over B: small commits through the pre-commit hook, typecheck last, docs layer, PR into feature/refunds
+    B->>G: advisor on Fable: the master review of the whole ticket, once
     B-->>B: F1 src/orders/refund.ts:41, where did RefundState come from?
     B->>B: Fixed in abc123, or an answer with a pointer
-    B->>B: recheck subagent closes what is fixed and keeps the rest
     B->>O: READY with the classifier lines
     O->>U: merge this PR, or everything?
     U->>O: merge everything
@@ -36,7 +34,7 @@ sequenceDiagram
     O->>U: merged
 ```
 
-Each lane but the last is a session. The last is the PR on GitHub, which holds the code, while the review lives in `tmp/review-<pr>.json`.
+Each lane but the last is a session. The last is the PR on GitHub, which holds the code.
 
 - `/research` and `/prototype` run in their own tabs. `/research` ends in a document that `/plan` reads, and `/prototype` ends in a branch that `/plan` reads.
 - `/plan` files tickets that state the why and the end state, and leave the how to the build.
@@ -87,7 +85,7 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 - It interviews me until nothing answerable is left, and shows every level a fix could land at with what it changes and breaks.
 - On my yes it files one ticket: the end state, Implementation criteria, and what must land first.
 - Its running record lives in a scratch file outside the repo, so a restarted session resumes.
-- A ticket with no **How to validate**, and a ticket the review halted on a principle, is labelled `needs-planning`, and `/plan <n>` reopens it. A ticket I keep for later is labelled `parked`: no list, pick or build shows it until I ask for the parked tickets, and `/plan <n>` brings it back.
+- A ticket with no **How to validate**, and a ticket the advisor halted on a principle, is labelled `needs-planning`, and `/plan <n>` reopens it. A ticket I keep for later is labelled `parked`: no list, pick or build shows it until I ask for the parked tickets, and `/plan <n>` brings it back.
 
 ### Prototyping
 
@@ -99,11 +97,11 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 
 ### Building
 
-`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts an Opus ticket agent, also at medium effort, for each ticket, or a Sonnet one, with a Sonnet review, for a ticket planning marked `simple`; a ticket marked `high` gets an Opus review on high effort that may start one subagent per dedicated piece of code. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
+`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts a Sonnet ticket agent at low effort for each ticket, or an Opus one for a ticket planning marked `high`, and the advisor, which runs on Fable, reviews every build once. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
 
 - The `tracker` skill lists what is open, with blockers and priority, and prints the goal line for one ticket and a loop goal line over every buildable ticket. A named set of tickets gets its own line.
-- The build session is a coordinator with a small context: before each ticket it has two read-only Sonnet subagents compare it with the queue and with the feature branch, and a ticket that no longer makes sense goes back to planning with its Why and What. A ticket agent, its own subagent, builds the ticket and starts the review subagents. The session prints a one-line feed of each milestone, merges, closes the ticket, adds a line to the batch PR's ledger, and answers questions about the ticket being built; I steer it from there.
-- Per ticket the ticket agent posts its layer plan, builds layer by layer onto one PR, simplifies the diff, runs its review, fixes what the review posts, and writes the docs last.
+- The build session is a coordinator with a small context: before each ticket it has two read-only Sonnet subagents compare it with the queue and with the feature branch, and a ticket that no longer makes sense goes back to planning with its Why and What. A ticket agent, its own subagent, builds the ticket and has the advisor review it. The session prints a one-line feed of each milestone, merges, closes the ticket, adds a line to the batch PR's ledger, and answers questions about the ticket being built; I steer it from there.
+- Per ticket the ticket agent posts its layer plan, builds layer by layer onto one PR, commits through the pre-commit hook, calls the advisor once, fixes what it sends back, and writes the docs last.
 - The ticket agent runs every Implementation-criteria case and pastes the real output. The `/goal` judge reads those outputs.
 - The ticket agent amends its own ticket or defers a part of it: it files the deferred part as a `ready` ticket itself, in the template's shape, and asks me nothing about folding it in, splitting it or filing it new.
 - The coordinator takes the first buildable ticket and checks it against the queue and the feature branch with two read-only Sonnet subagents. A ticket either one reports as anything but `ok` is labelled `needs-planning` and gets its own plan session, started by the coordinator, which asks me nothing; the coordinator takes the next ticket.
@@ -111,9 +109,9 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 - The ticket agent commits one action at a time, about 400 lines of code at most, tests and docs aside, with the why in the message.
 - The ticket agent runs the typecheck command and writes type-level tests only after the last layer, the last PR of a stack, unless the ticket is about aligning typechecks.
 - When a change the plan did not foresee puts it in doubt, the ticket agent calls the advisor once to decide between going on and pushing back, and cuts the ticket on a push back: the part that can ship ships, the rest is deferred to a `ready` ticket, and the original ticket is edited to what shipped. When nothing can ship, it halts the ticket, pushes the work, comments the state, labels it `needs-planning` and starts a plan session for it. The coordinator then takes the next ticket, and waits for a plan session only when no ticket is buildable.
-- Ideas and distractions that come up while it builds, mine or its own, are filed as `needs-planning` tickets with no plan session. A plan session starts for a ticket that contradicts `principles.md`, and for a ticket the review halted.
+- Ideas and distractions that come up while it builds, mine or its own, are filed as `needs-planning` tickets with no plan session. A plan session starts for a ticket that contradicts `principles.md`, and for a ticket the advisor halted.
 - A ticket labelled `stack` gets one PR per layer instead.
-- Where I allowed merging, each ticket's PR merges into the feature branch as soon as its review is clean, before the next ticket starts; a ticket branches from the feature branch as merged or from its **Base**, and PRs of different tickets stay apart. A ticket can be as large as it needs, with as many layers, as long as its commits stay small and its checks pass.
+- Where I allowed merging, each ticket's PR merges into the feature branch as soon as the ticket agent returns it, before the next ticket starts; a ticket branches from the feature branch as merged or from its **Base**, and PRs of different tickets stay apart. A ticket can be as large as it needs, with as many layers, as long as its commits stay small and its checks pass.
 - The ticket agent consults the advisor only when a change the plan did not foresee forces the choice between going on and pushing back; the advisor reinforces the patterns that exist. Where a clean context helps, it starts an agent briefed for the task.
 
 ### The agents tab
@@ -131,31 +129,21 @@ One tab per workspace shows the orchestrator on the left and the builders stacke
 - Agent names carry the repo's name as a prefix, such as `shop-orchestrator` and `shop-builder-1`, because herdr agent names are unique across every workspace; the box above shows the roles.
 - The first session in a repo's own checkout, with no orchestrator of that repo in `herdr agent list`, renames itself `<repo>-orchestrator`. It starts plan and build sessions, hears each build's `READY`, tells me, and merges the feature branch into `main` when I say.
 - A builder that finds no `orchestrator` starts one before it sends `READY`.
-- A builder and its ticket agents ask me through a question session in its own tab. A question, from a stop condition or a review finding that needs my decision, goes to a background question session in its own tab, which asks me and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
+- A builder and its ticket agents ask me through a question session in its own tab. A question, from a stop condition or an advisor finding that needs my decision, goes to a background question session in its own tab, which asks me and sends the answer back as `ANSWER <k>` to the builder, which forwards it to the ticket agent. The ticket agent carries on with the happy path, and waits only when no step is left that the answer does not touch.
 - Every builder starts with `--permission-mode bypassPermissions` and `--effort medium`; a plan or question session starts with `--permission-mode auto`, and its first message names the `outputty-plan` skill, because a typed `/plan` turns plan mode on.
 
 ### Reviewing
 
-A ticket agent reviews its own PR with the plugin's `review` agent, a subagent that preloads the review skill and takes only the mode, the PR, the base and the round as its prompt, so no second session runs. The subagent starts with an empty context, takes only the PR number and base branch from the ticket agent, and starts a further subagent only where a clean context or parallel reading pays for itself.
+A ticket agent has its build reviewed once by the `advisor`, which runs on Fable and reads the ticket agent's whole session. No review subagent and no second session runs.
 
-- **The exact steps are scripts.** `facts.mjs` counts the commits and decides the stops, `findings.mjs` lists every finding of the review, `post.mjs` records them in `tmp/review-<pr>.json`, `settle.mjs` closes, keeps, reopens or answers a finding, and `status.mjs` gives the verdict, so no model counts or lists them. It loads from the installed skill, never from the PR, so a builder cannot edit its own review.
-- **Pre-flight, always first.** The script stops the review when one commit is over 400 code lines or a message has no body saying why. The ticket agent redoes those commits, then starts the review again.
-- **Master review, once per ticket.** After the ticket's last PR and its docs layer, the big-picture review: the review subagent reads the eight axes itself, Principles first and one violation of `principles.md` halting the build, then the seven others one after another, each with a numbered brief and one shared contract (Standards, Spec, Correctness, Provenance, Tests, Simplicity and Docs), and also checks criteria, leftovers, cross-layer conflicts, scope and order. Every ticket gets it, a `simple` one on Sonnet. There is no per-PR quick review and no separate docs run.
-- **The judge, in the master review.** The review subagent itself, which consults the advisor once only when a finding would steer the ticket away from its plan, assumes the builder lies and opens every cited source. It clears a finding only on a source it opened, and keeps the questions it would have asked the builder. Then it revisits the plan: does the solution still make sense, is there an abstraction or simplification now, does another open ticket overlap. A plan finding is amended into the ticket or deferred to a ready ticket, not recorded as a finding.
-- **Findings.** Each finding, and each valid question, is a block in the review's report and in `tmp/review-<pr>.json`; nothing is written to GitHub:
-
-```text
-F3 provenance src/orders/refund.ts:41 adds RefundState; no ticket line, plan line or sibling names it.
-Q: where did RefundState come from? Source or no proof.
-```
-
-- The ticket agent posts no plan: it reads the ticket, checks it for drift and builds. The review subagent returns a report that lists every finding it recorded, one block each, and the next step; the ticket agent prints the report before it works on any finding.
-- The ticket agent fixes with one commit per fix and answers the finding with the commit or one pointer, or `no proof` and removes the change.
-- **Closing.** Only a recheck closes a finding. A fresh recheck subagent lists every finding, opens the source at the new head, closes the finding whose fix it verified, keeps the one it did not with what is still wrong, and reopens a closed one that broke again. It adds at most three new findings, only on lines the fixes changed, so the count does not grow. A round has no limit, but it never runs needlessly: one starts only after a fix commit or an answer landed on a finding the last round left open, and `idle` means none did. The coordinator sends `READY` when the last recheck says `clean`, or `idle` with every open finding waiting on a question session, and names those findings in it.
+- **The hook goes first.** The repo's `.githooks/pre-commit` runs the formatter and linter on the staged files and refuses a stray copy of a file or a snapshot without its test, so the advisor's one call goes to what a tool cannot see: the criteria, leftovers, scope, stale docs, missing tests and the design.
+- **One call per ticket.** After the ticket's last PR and its docs layer, the ticket agent reads the `review` skill's `master-brief.md` and the briefs of the eight axes, Principles first, so the advisor sees the criteria, then calls `advisor` and asks for the master review of the whole ticket: each finding with a quoted line as proof, and whether it sends the build back.
+- **The ticket agent fixes what sends the build back**, one commit per fix, and rejects a wrong finding in the PR's Assumptions with one pointer. It does not call the advisor again. A Principles finding halts the ticket and returns it to planning.
+- **The `review` skill still runs on its own** when I ask for a review of a PR.
 
 ### The merge rule
 
-After the review, a Haiku classifier reads the whole PR diff and reports three things: a public API change, possibly breaking functionality, and a major refactor.
+After the advisor's review, a Haiku classifier reads the whole PR diff and reports three things: a public API change, possibly breaking functionality, and a major refactor.
 
 - The classifier's three lines ride in the `READY` message to the orchestrator, which asks me: merge this PR, or everything in the batch?
 - A batch is one `/goal` run. The orchestrator creates `feature/<slug>` from `main`, and every builder's PRs target it.
@@ -171,7 +159,7 @@ The plugin ships its skills, a SessionStart hook and a forced output style. An u
 - **Plugin skills**, typed `/outputty:<name>`: `init`, `herdr` (opens each tab), `dream` (turns friction in past transcripts into measured, committed edits), `eval` (measures a change to the style, hook, rules or a skill).
 - **User skills**, copied by `init` to `~/.claude/skills/outputty-<name>/` and typed `/<name>`: `plan`, `prototype`, `research`, `build`, `review`, `audit`, `tracker`, `documentation`, `typescript-node`, `ts-pattern`, `tsup`. The copy is mine, and an upgrade never overwrites it.
 - **Rules**: `~/.claude/rules/outputty-code.md` for any language, and `outputty-typescript.md` for `.ts` files.
-- **Repo level**: `CLAUDE.md` drafted at init, `.github/` ticket and PR templates, and `.claude/settings.json`.
+- **Repo level**: `CLAUDE.md` drafted at init, `.github/` ticket and PR templates, `.claude/settings.json`, and `.githooks/pre-commit`, which refuses a commit whose staged files fail the repo's formatter or linter, add a stray copy of a file, or change a snapshot without its test; `git commit --no-verify` is denied.
 
 After an upgrade, `init` prints what a template changed as offers and writes nothing into my copy.
 
