@@ -330,11 +330,14 @@ describe("no prescribed layout", () => {
       build,
       /Keep each commit to one action and, tests, documentation and snapshots aside, to about 400 lines of code/,
     );
-    assert.match(build, /When blocked, call `advisor` on the ticket, its Implementation criteria and the blocker/);
+    assert.match(
+      build,
+      /When the code differs from what the plan assumed, such as a change that did not exist at plan time, call `advisor` once on the ticket, its Implementation criteria and the difference/,
+    );
     assert.match(build, /start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt/);
     assert.match(
       build,
-      /After `advisor` gave no clear answer and no following ticket settled it, ask through a question session per Questions/,
+      /When no following ticket settles it, and the `advisor`, if it ran, gave no clear answer, ask through a question session per Questions/,
     );
     assert.match(build, /When a layer needs a new pattern, an experiment or an unplanned design, defer it/);
 
@@ -392,7 +395,7 @@ describe("no prescribed layout", () => {
     assert.match(read("templates/skills/review/references/judge-brief.md"), /may be lying and gaming the review/);
     assert.match(
       read("templates/skills/review/references/judge-brief.md"),
-      /call `advisor` once on the findings you keep/,
+      /call `advisor` once only when a finding you keep would steer the ticket away from its plan/,
     );
     assert.ok(existsSync(join(ROOT, "templates/skills/review/references/reader-contract.md")));
     assert.match(
@@ -909,7 +912,7 @@ describe("spikes and test runs stay small", () => {
     assert.doesNotMatch(text, /Run a spike as a fork/);
   });
 
-  test("a plan never starts a build, and a build asks the advisor only when blocked", () => {
+  test("a plan never starts a build, and a build asks the advisor only when a change the plan did not foresee puts it in doubt", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
     assert.match(plan, /End a plan at the filed ticket: another session picks it up/);
     assert.doesNotMatch(plan, /Fast-path fix|build it now|build tab per the/);
@@ -917,7 +920,10 @@ describe("spikes and test runs stay small", () => {
     const build = buildSkillText();
     assert.doesNotMatch(build, /Call `advisor` when a fix fails, before the next attempt/);
     assert.doesNotMatch(build, /Call `advisor` on the finished diff/);
-    assert.match(build, /When blocked, call `advisor` on the ticket/);
+    assert.match(
+      build,
+      /When the code differs from what the plan assumed, such as a change that did not exist at plan time, call `advisor` once/,
+    );
   });
 
   test("planning lists both levels by reading, and leaves the spike rule to the standing lines", () => {
@@ -1342,6 +1348,18 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
       assert.deepEqual(headings, ["Steps", "Do", "Glossary"]);
     });
   }
+});
+
+describe("the advisor is called only for a decision that can steer the plan", () => {
+  test("context.md names the rule, the build and the judge call it on that condition, and the plan calls it before filing", () => {
+    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    assert.match(
+      read("hooks/context.md"),
+      /Call `advisor` only when a decision can steer the solution or the conversation away from what was planned: in a build, when the code differs from what the plan assumed/,
+    );
+    assert.match(read("templates/skills/plan/SKILL.md"), /call `advisor` before filing: it checks each claim/);
+    assert.match(read("templates/skills/review/SKILL.md"), /consult `advisor` only as the judge brief says/);
+  });
 });
 
 describe("a step that sorts items is a scope, its classes and one action per class", () => {
