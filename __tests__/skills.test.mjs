@@ -335,13 +335,11 @@ describe("no prescribed layout", () => {
     );
     assert.match(
       build,
-      /When the code differs from what the plan assumed, such as a change that did not exist at plan time, call `advisor` once on the ticket, its Implementation criteria and the difference/,
+      /When the code differs from what the plan assumed, such as a change that did not exist at plan time, compare the difference with the ticket's Implementation criteria and decide between going on and pushing back/,
     );
+    assert.doesNotMatch(build, /call `advisor` once on the ticket, its Implementation criteria/);
     assert.match(build, /start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt/);
-    assert.match(
-      build,
-      /When no following ticket settles it, and the `advisor`, if it ran, gave no clear answer, ask through a question session per Questions/,
-    );
+    assert.match(build, /When no following ticket settles it, ask through a question session per Questions/);
     assert.match(build, /When a layer needs a new pattern, an experiment or an unplanned design, defer it/);
 
     const plan = read("templates/skills/plan/SKILL.md");
@@ -396,10 +394,7 @@ describe("no prescribed layout", () => {
     assert.match(review, /only the review subagent records one/);
     assert.match(review, /Run a recheck when `status\.mjs <pr> <round> --check` says `open`/);
     assert.match(read("templates/skills/review/references/judge-brief.md"), /may be lying and gaming the review/);
-    assert.match(
-      read("templates/skills/review/references/judge-brief.md"),
-      /call `advisor` once only when a finding you keep would steer the ticket away from its plan/,
-    );
+    assert.doesNotMatch(read("templates/skills/review/references/judge-brief.md"), /advisor/);
     assert.ok(existsSync(join(ROOT, "templates/skills/review/references/reader-contract.md")));
     assert.match(
       read("templates/skills/review/references/judge-brief.md"),
@@ -599,7 +594,7 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
     );
     assert.match(
       readFileSync(join(ROOT, "templates/ISSUE_TEMPLATE/task.md"), "utf8"),
-      /- Complexity: `standard` or `high`\./,
+      /- Complexity: `simple`, `standard` or `high`\./,
     );
     assert.match(build, /Those run in parallel/);
     assert.match(build, /start each agent of tickets running in parallel with `isolation: "worktree"`/);
@@ -890,10 +885,7 @@ describe("spikes and test runs stay small", () => {
     const build = buildSkillText();
     assert.doesNotMatch(build, /Call `advisor` when a fix fails, before the next attempt/);
     assert.doesNotMatch(build, /Call `advisor` on the finished diff/);
-    assert.match(
-      build,
-      /When the code differs from what the plan assumed, such as a change that did not exist at plan time, call `advisor` once/,
-    );
+    assert.doesNotMatch(build, /When the code differs from what the plan assumed[^\n]*call `advisor`/);
   });
 
   test("planning lists both levels by reading, and leaves the spike rule to the standing lines", () => {
@@ -1180,7 +1172,7 @@ describe("one shape for every skill", () => {
     init: ["standing lines", "scaffold", "tracker ids", "drift"],
     plan: ["spike", "seam", "round", "XY check", "Attempted", "Base", "stack"],
     research: ["research session", "research document", "finding", "ultracode"],
-    prototype: ["Sibling", "stub", "seam", "Base", "observable", "trial fork", "build-story artifact", "advisor"],
+    prototype: ["Sibling", "stub", "seam", "Base", "observable", "trial fork", "build-story artifact"],
     dream: ["friction", "window", "marker", "base"],
     tracker: ["Base", "buildable", "tier", "pick", "goal line"],
     "typescript-node": [
@@ -1305,15 +1297,15 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
   }
 });
 
-describe("the advisor is called only for a decision that can steer the plan", () => {
-  test("context.md names the rule, the build and the judge call it on that condition, and the plan calls it before filing", () => {
+describe("the plugin names two advisor calls and no others", () => {
+  test("context.md holds no advisor rule, the plan calls it before filing every time, and the review skill does not consult it", () => {
     const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    assert.doesNotMatch(read("hooks/context.md"), /Call `advisor`/);
     assert.match(
-      read("hooks/context.md"),
-      /Call `advisor` once on a finished build, as its review, after reading the review skill's briefs so it sees the criteria; in a build also when the code differs from what the plan assumed/,
+      read("templates/skills/plan/SKILL.md"),
+      /call `advisor` before filing, every time: it checks each claim/,
     );
-    assert.match(read("templates/skills/plan/SKILL.md"), /call `advisor` before filing: it checks each claim/);
-    assert.match(read("templates/skills/review/SKILL.md"), /consult `advisor` only as the judge brief says/);
+    assert.doesNotMatch(read("templates/skills/review/SKILL.md"), /consult `advisor`|consults the advisor/);
   });
 });
 
@@ -1593,7 +1585,7 @@ describe("the review is one advisor call, after the commit hook", () => {
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/review-loop.md")), false);
   });
 
-  test("every criterion carries its failing case, and Complexity has two values", () => {
+  test("every criterion carries its failing case, and a simple ticket is planned as one", () => {
     assert.match(
       read("templates/skills/plan/SKILL.md"),
       /each with the case that fails before the build and passes after it/,
@@ -1602,10 +1594,14 @@ describe("the review is one advisor call, after the commit hook", () => {
       read("templates/ISSUE_TEMPLATE/task.md"),
       /each with the case that fails before the build and passes after it/,
     );
-    assert.doesNotMatch(read("templates/skills/plan/SKILL.md"), /`simple`/);
+    assert.match(
+      read("templates/skills/plan/SKILL.md"),
+      /`simple` when one PR, no flag and a few lines in known places build it/,
+    );
   });
 
-  test("the standing lines let a session call the advisor once on a finished build", () => {
-    assert.match(read("hooks/context.md"), /Call `advisor` once on a finished build, as its review/);
+  test("a simple ticket skips the advisor review, and the build session never calls it", () => {
+    assert.match(read("templates/skills/ticket/SKILL.md"), /Skip this step for a `simple` ticket/);
+    assert.doesNotMatch(read("templates/skills/build/SKILL.md"), /advisor/);
   });
 });

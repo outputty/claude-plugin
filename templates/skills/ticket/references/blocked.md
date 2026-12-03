@@ -35,10 +35,10 @@ Send a ticket back, cut or halted with `tickets.mjs send-back <n> --why "<the pr
 
 ## Blocked mid-build
 
-When the code differs from what the plan assumed, such as a change that did not exist at plan time, call `advisor` once on the ticket, its Implementation criteria and the difference: it decides between going on and pushing back.
+When the code differs from what the plan assumed, such as a change that did not exist at plan time, compare the difference with the ticket's Implementation criteria and decide between going on and pushing back.
 
-- When it rules the plan holds, build on.
-- When it finds a part that can ship: build that part, defer the rest per Amend or defer, and wrap the ticket up.
+- When the criteria still hold, build on.
+- When a part can ship: build that part, defer the rest per Amend or defer, and wrap the ticket up.
 - When nothing can ship: halt the ticket. Commit and push the work so far, comment the state and the blocker on the ticket, label it `needs-planning`, start its plan session the same way, and return to the coordinator.
 - On a false premise that nothing severs: comment the findings, close the ticket's PR (a `stack` ticket closes its layer PRs), send the ticket back with its own plan session, and return.
 
@@ -46,7 +46,7 @@ When the code differs from what the plan assumed, such as a change that did not 
 
 Before any question to the user, read the open, unparked tickets that follow this one (the tickets it blocks, the others in its stack, any that names its files or terms) and answer it from their bodies. Work a following ticket's Implementation criteria carry stays with that ticket: close this one with the comment `left to #<m>: <the part>`. A gate such as a budget that those criteria state is the gate.
 
-When no following ticket settles it, and the `advisor`, if it ran, gave no clear answer, ask through a question session per Questions, per the `herdr` skill's Question case, with `--builder <the coordinator's name from your prompt>`, naming the PR and the layers pushed so far, when:
+When no following ticket settles it, ask through a question session per Questions, per the `herdr` skill's Question case, with `--builder <the coordinator's name from your prompt>`, naming the PR and the layers pushed so far, when:
 
 - a fix fails twice after a real diagnosis (give both diagnoses);
 

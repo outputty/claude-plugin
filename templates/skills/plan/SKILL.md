@@ -31,14 +31,14 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 15. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible, each with the case that fails before the build and passes after it.
 - [ ] 16. A ticket that sets a pattern shows the end state as its example.
 - [ ] 17. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it.
-- [ ] 18. Decide its **Complexity** the same way: `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
+- [ ] 18. Decide its **Complexity** the same way: `simple` when one PR, no flag and a few lines in known places build it, `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
 - [ ] 19. Give the ticket the `stack` label only when the user said the build stacks, on your own call.
 - [ ] 20. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record.
 - [ ] 21. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`.
 - [ ] 22. When the interview gives no **How to validate**, write one from the Implementation criteria.
 - [ ] 23. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
 - [ ] 24. On a no, go back to the step the objection reopens, redraft, and ask again.
-- [ ] 25. On the user's yes to the draft, call `advisor` before filing: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
+- [ ] 25. On the user's yes to the draft, call `advisor` before filing, every time: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
 - [ ] 26. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
 - [ ] 27. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
 - [ ] 28. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board; when the user says it is for later, label it `parked` in place of `ready`.
