@@ -42,7 +42,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Use the seams, types, abstractions and dependencies the repo already has; a concept it lacks is a stub.
 - Change only what the tests need, leaving the rest of the code as it is.
 - End at the pushed `prototype/<name>` branch; the ticket's **Base** line is the only ticket edit.
-- Run the tests alone: lint, typecheck, review, docs, the build-story artifact and `advisor` belong to the build.
+- Run the tests alone: lint, typecheck, review, docs and the build-story artifact belong to the build.
 
 ## Glossary
 
@@ -53,4 +53,3 @@ Copy this checklist into your first reply and tick each item as it lands:
 - **Observable** - the measurement that decides between two patterns, such as run time.
 - **Trial fork** - a subagent that builds one pattern in its own worktree, judged on the observable.
 - **Build-story artifact** - the page a build session publishes about what it built.
-- **`advisor`** - the stronger reviewer model a session can consult.

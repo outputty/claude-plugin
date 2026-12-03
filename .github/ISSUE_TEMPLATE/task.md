@@ -61,6 +61,6 @@ labels: ready
 
 - `<command>` prints `<expected output>`.
 - Gating: `none`, or `<FLAG_NAME>`.
-- Complexity: `standard` or `high`.
+- Complexity: `simple`, `standard` or `high`.
 - Base: `main`, or `prototype/<name>` - the branch on GitHub the build starts from.
 - Drafted against: the `main` commit the plan read, from `git rev-parse origin/main`.

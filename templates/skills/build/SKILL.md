@@ -6,7 +6,7 @@ argument-hint: "<number> [<number>...]"
 
 # build
 
-`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: the ticket agents write the code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill and has the `advisor` review it.
+`<n>` is the ticket number from `$ARGUMENTS` or the active goal. Every ticket, board and PR command is in the `tracker` skill. This session is the **coordinator**: the ticket agents write the code. A **ticket agent**, the `outputty:ticket` subagent, builds each ticket by the `ticket` skill.
 
 ## Steps
 
