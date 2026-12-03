@@ -21,13 +21,13 @@ The ticket agent decides a ticket's scope itself: it chooses between amending, f
 - **Amend** a part that serves the ticket's own goal: edit this ticket's criteria and Solution in place with `gh issue edit`, comment what changed, and record `Amended: <what> - <why>` in the PR's Assumptions and in your return. Prefer it when the part ships in this PR at a small cost.
 - **Defer** liberally: an edge case, hardening, a lock, a second capability, an error mode, a defect that was there before, a part that waits on an undecided ruling, a finding beyond the Spec, and a part whose removal unblocks other tickets. Remove its criteria and tasks from this ticket, file them as a `ready` ticket per the `tracker` skill (a body in the template's shape, with Complexity, How to validate, **Drafted against** and `--blocked-by` this ticket when it needs it), and finish this ticket on the happy path. Record `Deferred: <part> - #<m>` the same way.
 - A part too loosely scoped to build is filed as `needs-planning` and waits for the user to plan it.
-- Only a review `HALT` sends a ticket to planning for a principle, per Principles halt.
+- Only a Principles finding of the advisor sends a ticket to planning for a principle, per Principles halt.
 
 ## Principles halt
 
-When a review report says `HALT`, it has a finding on `principles.md`: stop the ticket, send it back per Send a ticket back with the finding's quoted principle and `file:line` as the Why and the principle the ticket needs agreed as the What, start its plan session, and return `HALT <n>` to the coordinator. Planning returns the ticket `ready` once the principle is settled, and its next build starts from the ticket as planned.
+When the advisor reports a finding on `principles.md`: stop the ticket, send it back per Send a ticket back with the finding's quoted principle and `file:line` as the Why and the principle the ticket needs agreed as the What, start its plan session, and return `HALT <n>` to the coordinator. Planning returns the ticket `ready` once the principle is settled, and its next build starts from the ticket as planned.
 
-The planner and the review judge each ruling, ticket and change against `principles.md`.
+The planner and the advisor judge each ruling, ticket and change against `principles.md`.
 
 ## Send a ticket back
 

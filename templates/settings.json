@@ -1,4 +1,5 @@
 {
+  "advisorModel": "claude-fable-5-2",
   "worktree": {
     "baseRef": "head"
   },
@@ -17,7 +18,9 @@
       "Edit(*.key)",
       "Read(credentials.json)",
       "Edit(credentials.json)",
-      "ScheduleWakeup"
+      "ScheduleWakeup",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit * --no-verify*)"
     ],
     "ask": ["Bash(rm -rf:*)", "Bash(git clean -f:*)"]
   }

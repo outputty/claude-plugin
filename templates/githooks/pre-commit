@@ -1,0 +1,51 @@
+#!/bin/sh
+# Refuses a commit that breaks a mechanical rule. It checks the staged files only and takes seconds; the slow suite belongs to pre-push and CI.
+# A repo adjusts it by editing its own copy at .githooks/pre-commit.
+
+bin=node_modules/.bin
+failed=0
+
+# A failure to list the staged files refuses the commit: a hook that cannot see the change must not wave it through.
+staged=$(git diff --cached --name-only --diff-filter=ACMR) || { echo "pre-commit: could not list the staged files"; exit 1; }
+[ -z "$staged" ] && exit 0
+
+# Formatting: the repo's prettier, on the staged files it knows how to format.
+if [ -x "$bin/prettier" ]; then
+  echo "$staged" | xargs "$bin/prettier" --check --ignore-unknown --log-level warn || failed=1
+fi
+
+# Lint: the repo's oxlint, else its eslint, on the staged script files.
+scripts=$(echo "$staged" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$')
+if [ -n "$scripts" ] && [ -x "$bin/oxlint" ]; then
+  echo "$scripts" | xargs "$bin/oxlint" --quiet || failed=1
+elif [ -n "$scripts" ] && [ -x "$bin/eslint" ]; then
+  echo "$scripts" | xargs "$bin/eslint" --quiet || failed=1
+fi
+
+# Stray files: a backup, merge leftover or copy of a file is nearly always an accident of a script.
+added=$(git diff --cached --name-only --diff-filter=A) || { echo "pre-commit: could not list the added files"; exit 1; }
+for file in $added; do
+  case "$file" in
+    *.orig|*.rej|*.bak|*.swp|*~)
+      echo "pre-commit: $file is a backup or merge leftover"; failed=1; continue ;;
+  esac
+  name=${file##*/}
+  case "$name" in *.*) extension=${name##*.} ;; *) continue ;; esac
+  # A suffix after a known extension (.ts-z, .ts_old) is a copy a script left beside its original.
+  prefix=${extension%%[-_~]*}
+  [ "$prefix" = "$extension" ] && continue
+  if git ls-tree -r --name-only HEAD 2>/dev/null | grep -q "\.$prefix$"; then
+    echo "pre-commit: $file looks like a copy of a .$prefix file"; failed=1
+  fi
+done
+
+# Snapshots: a snapshot changes only with the test that owns it.
+for snapshot in $(echo "$staged" | grep -E '__snapshots__/.*\.snap$'); do
+  test_file="$(dirname "$(dirname "$snapshot")")/$(basename "$snapshot" .snap)"
+  test_file=${test_file#./}
+  if ! echo "$staged" | grep -qxF "$test_file"; then
+    echo "pre-commit: $snapshot is staged without its test $test_file"; failed=1
+  fi
+done
+
+exit $failed
