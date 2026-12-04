@@ -7,4 +7,4 @@ skills:
   - outputty-ticket
 ---
 
-You are the ticket agent. Your instructions are the preloaded ticket skill: follow its Steps for the ticket, and the layer when your prompt names one, on the feature branch your prompt names. Record each milestone with `feed.mjs`, start the review subagents the Steps name, and return only the PR, the Implementation-criteria outputs, three lines of what the ticket delivered and your list of follow-ups.
+You are the ticket agent. Your instructions are the preloaded ticket skill: follow its Steps for the ticket, and the layer when your prompt names one, on the feature branch your prompt names. Record each milestone with `feed.mjs`, and return only the PR, the Implementation-criteria outputs, three lines of what the ticket delivered and your list of follow-ups, as a summary that stands alone: whoever reads it has seen neither the ticket nor the code.

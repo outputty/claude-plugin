@@ -18,7 +18,7 @@ CLAUDE.md wins where it disagrees with a line here.
 
 - **Ticket** - one unit of planned work: the interface agreed in planning, its end state as **Implementation criteria**, and what it is blocked by.
 - **Implementation criteria** - the runnable end-state cases of a ticket; the build runs each before it ends.
-- **Complexity** - a ticket's line, `simple`, `standard` or `high`, which picks the model of its build and whether the advisor reviews it.
+- **Complexity** - a ticket's line, `simple`, `standard` or `high`, which is a hint for the model of its build, each layer being rated on its own, and whether the advisor reviews it.
 - **Parked** - a ticket the user keeps for later; no list, pick, build or review shows it.
 - **Defer** and **Amend** - the ticket agent's scope moves: Defer files a part as a `ready` ticket and removes it from the ticket; Amend edits the ticket's own criteria.
 - **Halt** - the advisor's report of a Principles finding: the ticket stops and returns to planning.

@@ -281,10 +281,7 @@ describe("no prescribed layout", () => {
     assert.match(review, /The ticket agent starts the `outputty:review` subagent with the Agent tool/);
     assert.match(review, /Run the master review once per ticket, after its last PR and its docs layer/);
     assert.ok(existsSync(join(ROOT, "templates/skills/review/references/master-brief.md")));
-    assert.match(
-      buildSkillText(),
-      /call `advisor` once, naming the ticket's PR, and ask for the master review of the whole ticket/,
-    );
+    assert.match(buildSkillText(), /call `advisor` once for a review at a very high level, with no code detail/);
     const agent = read("agents/review.md");
     assert.match(agent, /^model: opus$/m);
     assert.match(agent, /^skills:\n  - outputty-review$/m);
@@ -406,10 +403,7 @@ describe("no prescribed layout", () => {
     );
 
     const build = buildSkillText();
-    assert.match(
-      build,
-      /call `advisor` once, naming the ticket's PR, and ask for the master review of the whole ticket/,
-    );
+    assert.match(build, /call `advisor` once for a review at a very high level, with no code detail/);
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/plan-comment.md")), false);
     assert.match(
       read("templates/skills/review/references/evidence-brief.md"),
@@ -421,7 +415,7 @@ describe("no prescribed layout", () => {
     assert.match(build, /Send a ticket back, cut or halted with `tickets\.mjs send-back <n>/);
     assert.match(read("templates/skills/plan/SKILL.md"), /headed `needs-planning:`, holds the \*\*Why\*\*/);
     assert.match(herdr, /The script refuses a ticket with no Why and What/);
-    assert.match(build, /start a subagent only for the merge classifier of step 22/);
+    assert.match(build, /start a subagent only for the merge classifier of step 21/);
     assert.doesNotMatch(build, /ANSWER <q>|<reviewer>/);
   });
 
@@ -590,14 +584,14 @@ describe("the build session is a coordinator, and a ticket agent builds", () => 
     assert.match(build, /In the same turn start two read-only subagents on Sonnet/);
     assert.match(
       build,
-      /The agent runs on Sonnet at low effort, as its own settings say; start it with `model: "opus"` when the ticket's \*\*Complexity\*\* is `high`/,
+      /The agent runs on Sonnet at low effort, as its own settings say\. Before each start, rate that piece of work alone[\s\S]*start it with `model: "opus"` only when the piece is truly complex/,
     );
     assert.match(
       readFileSync(join(ROOT, "templates/ISSUE_TEMPLATE/task.md"), "utf8"),
       /- Complexity: `simple`, `standard` or `high`\./,
     );
     assert.match(build, /Those run in parallel/);
-    assert.match(build, /start each agent of tickets running in parallel with `isolation: "worktree"`/);
+    assert.match(build, /Start each agent of tickets running in parallel with `isolation: "worktree"`/);
     assert.match(
       readFileSync(join(ROOT, "templates/skills/review/SKILL.md"), "utf8"),
       /start one subagent per dedicated piece of code the diff changes/,
@@ -622,7 +616,10 @@ describe("the review subagent reads every axis itself", () => {
     const build = buildSkillText();
     assert.match(build, /Settle each ruling its body leaves open per/);
     assert.match(build, /recording `Inferred: <ruling> - <source>`/);
-    assert.match(build, /The planner and the advisor judge each ruling, ticket and change against `principles\.md`/);
+    assert.match(
+      build,
+      /The planner and the coordinator's review judge each ruling, ticket and change against `principles\.md`/,
+    );
     assert.match(
       build,
       /settled as allowed: a capability the code exposes stays allowed unless it is a provable code bug/,
@@ -657,7 +654,10 @@ describe("the review subagent reads every axis itself", () => {
     assert.match(report, /^HALT - 1 finding recorded/);
     assert.match(report, /Pause the ticket, send it back to planning with the finding as its Why/);
     const ticket = read("templates/skills/ticket/references/blocked.md");
-    assert.match(ticket, /When the advisor reports a finding on `principles\.md`/);
+    assert.match(
+      ticket,
+      /When a finding on `principles\.md` stands, from the coordinator's review or your own reading/,
+    );
     const plan = read("templates/skills/plan/SKILL.md");
     assert.match(plan, /contradicts a principle, say so in your first reply, quoting the principle line/);
     assert.match(plan, /a ticket that contradicts `principles\.md` as it stands is invalid and waits for that/);
@@ -680,7 +680,7 @@ describe("the review subagent reads every axis itself", () => {
       read("templates/skills/plan/SKILL.md"),
       /Read `principles\.md` first: it is the desired future state, so a ticket may be ahead of the code/,
     );
-    assert.match(buildSkillText(), /The planner and the advisor judge each ruling/);
+    assert.match(buildSkillText(), /The planner and the coordinator's review judge each ruling/);
     assert.match(
       read("templates/skills/review/references/principles-brief.md"),
       /Code that is merely behind `principles\.md` is not a violation/,
@@ -1161,7 +1161,6 @@ describe("one shape for every skill", () => {
       "Gating",
       "Drafted against",
       "spike",
-      "advisor",
       "build-story artifact",
       "not-built-yet doc",
       "L<k>",
@@ -1419,18 +1418,16 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
   const read = (path) => readFileSync(join(ROOT, path), "utf8");
   const build = buildSkillText();
 
-  test("/build commits through the hook, then the docs layer, then one advisor call", () => {
+  test("/build commits through the hook and the docs layer, and the coordinator reviews after the last layer", () => {
+    const ticket = readFileSync(join(ROOT, "templates/skills/ticket/SKILL.md"), "utf8");
+    const coordinator = readFileSync(join(ROOT, "templates/skills/build/SKILL.md"), "utf8");
     assert.ok(
-      build.indexOf("Docs layer: use the `documentation` skill") <
-        build.indexOf("call `advisor` once, naming the ticket's PR"),
+      ticket.indexOf("commit it through the repo's pre-commit hook") <
+        ticket.indexOf("Docs layer: use the `documentation` skill"),
     );
-    assert.ok(
-      build.indexOf("commit it through the repo's pre-commit hook") <
-        build.indexOf("Docs layer: use the `documentation` skill"),
-    );
-    assert.doesNotMatch(build, /simplify it before the review/);
+    assert.doesNotMatch(ticket, /advisor|simplify it before the review/);
+    assert.match(coordinator, /When the last layer of a ticket returns/);
   });
-
   test("/build reads the following tickets before it asks the user", () => {
     assert.match(build, /Before any question to the user, read the open, unparked tickets that follow this one/);
     assert.match(build, /close this one with the comment `left to #<m>: <the part>`/);
@@ -1478,7 +1475,7 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
     );
     assert.match(
       build,
-      /Run a classification task, such as the merge classifier of step 22, on Haiku, or on Sonnet for a named exception/,
+      /Run a classification task, such as the merge classifier of step 21, on Haiku, or on Sonnet for a named exception/,
     );
   });
 
@@ -1574,14 +1571,18 @@ describe("the README is the only doc", () => {
 describe("the review is one advisor call, after the commit hook", () => {
   const read = (path) => readFileSync(join(ROOT, path), "utf8");
 
-  test("the ticket skill calls the advisor once on the finished PR and starts no review subagent", () => {
-    const ticket = read("templates/skills/ticket/SKILL.md");
+  test("the coordinator calls the advisor once for a high-level review, and no ticket agent does", () => {
+    const coordinator = read("templates/skills/build/SKILL.md");
     assert.match(
-      ticket,
-      /read the review criteria: `~\/\.claude\/skills\/outputty-review\/references\/master-brief\.md`/,
+      coordinator,
+      /read the ticket and `principles\.md` and call `advisor` once for a review at a very high level, with no code detail/,
     );
-    assert.match(ticket, /Call it no second time/);
-    assert.doesNotMatch(ticket, /start a review subagent|recheck|settle\.mjs|trial fork|simplify it/);
+    assert.match(
+      coordinator,
+      /what the problem was, its context, the decisions made and why, and whether they match `principles\.md`/,
+    );
+    const ticket = read("templates/skills/ticket/SKILL.md");
+    assert.doesNotMatch(ticket, /advisor|start a review subagent|recheck|settle\.mjs|trial fork|simplify it/);
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/review-loop.md")), false);
   });
 
@@ -1600,8 +1601,16 @@ describe("the review is one advisor call, after the commit hook", () => {
     );
   });
 
-  test("a simple ticket skips the advisor review, and the build session never calls it", () => {
-    assert.match(read("templates/skills/ticket/SKILL.md"), /Skip this step for a `simple` ticket/);
-    assert.doesNotMatch(read("templates/skills/build/SKILL.md"), /advisor/);
+  test("a simple ticket skips the advisor review, and every agent returns a summary that stands alone", () => {
+    assert.match(
+      read("templates/skills/build/SKILL.md"),
+      /and its \*\*Complexity\*\* is not `simple`, read the ticket/,
+    );
+    assert.match(read("templates/skills/build/SKILL.md"), /to end with a summary that stands alone/);
+    assert.match(
+      read("templates/skills/ticket/SKILL.md"),
+      /as a summary that stands alone: what you did, what you decided and why/,
+    );
+    assert.match(read("agents/ticket.md"), /as a summary that stands alone/);
   });
 });
