@@ -97,11 +97,11 @@ A research, plan or prototype session opens as its own Herdr tab with `claude --
 
 ### Building
 
-`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts a Sonnet ticket agent at low effort for each ticket, or an Opus one for a ticket planning marked `high`, and the advisor, which runs on Fable, reviews each finished ticket once unless planning marked it `simple`. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
+`/build` runs on Opus as a coordinator, one worktree per build, started at medium effort; it starts a Sonnet ticket agent at low effort for each ticket or layer, rating each piece of work on its own and starting an Opus one only for a piece that is truly complex, and the advisor, which runs on Fable, reviews each finished ticket once unless planning marked it `simple`. The build session starts the tickets that overlap in no path or term in parallel, each in its own worktree.
 
 - The `tracker` skill lists what is open, with blockers and priority, and prints the goal line for one ticket and a loop goal line over every buildable ticket. A named set of tickets gets its own line.
 - The build session is a coordinator with a small context: before each ticket it has two read-only Sonnet subagents compare it with the queue and with the feature branch, and a ticket that no longer makes sense goes back to planning with its Why and What. A ticket agent, its own subagent, builds the ticket and has the advisor review it. The session prints a one-line feed of each milestone, merges, closes the ticket, adds a line to the batch PR's ledger, and answers questions about the ticket being built; I steer it from there.
-- Per ticket the ticket agent posts its layer plan, builds layer by layer onto one PR, commits through the pre-commit hook, has the advisor review a ticket that is not `simple` once, fixes what it sends back, and writes the docs last.
+- Per ticket the ticket agent posts its layer plan, builds layer by layer onto one PR, commits through the pre-commit hook, and writes the docs last; the coordinator has the advisor review the ticket once after its last layer unless it is `simple`.
 - The ticket agent runs every Implementation-criteria case and pastes the real output. The `/goal` judge reads those outputs.
 - The ticket agent amends its own ticket or defers a part of it: it files the deferred part as a `ready` ticket itself, in the template's shape, and asks me nothing about folding it in, splitting it or filing it new.
 - The coordinator takes the first buildable ticket and checks it against the queue and the feature branch with two read-only Sonnet subagents. A ticket either one reports as anything but `ok` is labelled `needs-planning` and gets its own plan session, started by the coordinator, which asks me nothing; the coordinator takes the next ticket.
@@ -134,11 +134,11 @@ One tab per workspace shows the orchestrator on the left and the builders stacke
 
 ### Reviewing
 
-A ticket agent has its build reviewed once by the `advisor`, which runs on Fable and reads the ticket agent's whole session. No review subagent and no second session runs, and a `simple` ticket gets no advisor review.
+The coordinator has the `advisor`, which runs on Fable, review each ticket once, after its last layer, and a `simple` ticket gets none. The review is at a very high level and reads no code: the advisor sees the coordinator's whole session, the ticket, `principles.md` and each ticket agent's summary.
 
-- **The hook goes first.** The repo's `.githooks/pre-commit` runs the formatter and linter on the staged files and refuses a stray copy of a file or a snapshot without its test, so the advisor's one call goes to what a tool cannot see: the criteria, leftovers, scope, stale docs, missing tests and the design.
-- **One call per ticket.** After the ticket's last PR and its docs layer, the ticket agent reads the `review` skill's `master-brief.md` and the briefs of the eight axes, Principles first, so the advisor sees the criteria, then calls `advisor` and asks for the master review of the whole ticket: each finding with a quoted line as proof, and whether it sends the build back.
-- **The ticket agent fixes what sends the build back**, one commit per fix, and rejects a wrong finding in the PR's Assumptions with one pointer. It does not call the advisor again. A Principles finding halts the ticket and returns it to planning.
+- **The hook goes first.** The repo's `.githooks/pre-commit` runs the formatter and linter on the staged files and refuses a stray copy of a file or a snapshot without its test, so no review spends its call on what a tool can check.
+- **Four questions.** What was the problem, what was the context, what decisions were made and why, and do they match `principles.md`. A Principles finding, or a decision that contradicts the ticket, sends the ticket back as a `HALT` does.
+- **Every agent writes for a reader it does not know.** Each ticket agent ends with a summary that stands alone: what it did, what it decided and why, what it left, and the `file:line` or command that shows each claim.
 - **The `review` skill still runs on its own** when I ask for a review of a PR.
 
 ### The merge rule
