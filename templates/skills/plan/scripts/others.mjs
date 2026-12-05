@@ -1,13 +1,19 @@
 #!/usr/bin/env node
-// Lists what a plan's draft is checked against before it is filed: the other planning sessions' scratch files and every open ticket, ten to a line.
-// Usage: others.mjs <plans-dir> <own-slug>
-// Prints one JSON array per line, each item "plan <path>" or "ticket #<n> <title>".
+/**
+ * Lists what a plan's draft is checked against before it is filed: the other planning sessions' scratch files and every
+ * open ticket, ten to a line.
+ *
+ * Usage: node others.mjs <plans-dir> <own-slug>
+ *
+ * Prints one JSON array per line, each item "plan <path>" or "ticket #<n> <title>".
+ */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
 const LINE_SIZE = 10;
+const USAGE = "usage: others.mjs <plans-dir> <own-slug>";
 
 /**
  * Lists the scratch files of the other planning sessions: each holds a draft.
@@ -51,17 +57,27 @@ export function chunk(items, size) {
   );
 }
 
-/** Prints the lines of items the draft is checked against. */
-export function orchestrateOthers(plansDir, ownSlug) {
-  const items = [...listOtherPlans(plansDir, ownSlug), ...listOpenTickets()];
-  for (const line of chunk(items, LINE_SIZE)) console.log(JSON.stringify(line));
+/** Prints each line of items as one JSON array. */
+function printLines(lines) {
+  for (const line of lines) console.log(JSON.stringify(line));
 }
 
-if (realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {
-  const [plansDir, ownSlug] = process.argv.slice(2);
-  if (!plansDir || !ownSlug) {
-    console.error("usage: others.mjs <plans-dir> <own-slug>");
-    process.exit(2);
-  }
-  orchestrateOthers(plansDir, ownSlug);
+/**
+ * Reads the folder and the tickets, and prints the items the draft is checked against.
+ *
+ * Raises:
+ *   Error: when a plans folder or slug is missing, since the draft cannot be told from the others without them.
+ */
+export function orchestrateOthers(plansDir, ownSlug) {
+  // Without the folder and the slug the script cannot tell the running draft from the others.
+  if (!plansDir || !ownSlug) throw new Error(USAGE);
+  const items = [...listOtherPlans(plansDir, ownSlug), ...listOpenTickets()];
+  printLines(chunk(items, LINE_SIZE));
 }
+
+/** Tells whether this file is the one node was started with, also through a symlink. */
+function isMainModule() {
+  return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+}
+
+if (isMainModule()) orchestrateOthers(...process.argv.slice(2));

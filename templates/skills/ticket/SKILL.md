@@ -38,7 +38,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 ## Do
 
 - When a milestone lands (`started`, `layer pushed`, `docs`, `criteria`, `ready`), record it with `feed.mjs add <n> <event> "<one line>"`.
-- Run `layer.mjs`, `checks.mjs`, `drift.mjs`, `cleanup.mjs` and `feed.mjs` as `node ~/.claude/skills/outputty-build/references/<script>`; the ticket and board commands are the `tracker` skill's scripts.
+- Run `layer.mjs`, `checks.mjs`, `drift.mjs`, `cleanup.mjs` and `feed.mjs` as `node ~/.claude/skills/outputty-build/scripts/<script>`; the ticket and board commands are the `tracker` skill's scripts.
 - Write code per `~/.claude/rules/outputty-code.md` and the rule file of the code's language; bring the code the ticket touches to them and defer code beyond that.
 - Run a classification task, such as the merge classifier of step 21, on Haiku, or on Sonnet for a named exception.
 - Commit one action at a time, about 400 lines of code at most.
@@ -52,7 +52,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Build a ticket as layers only when it carries the `stack` label.
 - When a plan session starts, comment the ticket first and write the Why and What of the prompt.
 - Choose between amending, folding in and filing a new ticket yourself.
-- Make every edit of a layer yourself, and start a subagent only for the merge classifier of step 21; the coordinator starts the ticket agent and the validation subagents.
+- Make every edit of a layer yourself, and start a subagent only for the merge classifier of step 21; the coordinator starts the ticket agent.
 - Run an independent validator once per ticket against its Implementation criteria, and again only when a criterion failed.
 - Leave the merge and the `READY` message to the coordinator.
 - When a question needs the user, ask it through a question session per the `herdr` skill's Question case, as [references/blocked.md](references/blocked.md#questions) says.

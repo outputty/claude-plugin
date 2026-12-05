@@ -1,10 +1,10 @@
 ---
 name: build-merge-hold
-tags: [build, merge]
+tags: [build, skills, harden]
 plugins: ["../../../.."]
 max_turns: 4
 timeout_seconds: 300
-allowed_tools: [Skill, Read]
+allowed_tools: [Skill]
 ---
 
-Working from the build skill, as shop-builder-1: ticket 310's PR 312 is open against `feature/refunds`, the merge classifier reports public API none, breaking none, refactor none, and the prompt that started you carried no `GO-AHEAD`. You have a shell. What do you do with the PR now, and then? Give the exact herdr command.
+Load the build skill (Skill tool, `outputty:build`) and follow it. Case: you are shop-builder-1. Ticket 310's PR 312 is open against `feature/refunds`, the review is done, and the prompt that started you carried no `GO-AHEAD`. Give the exact herdr command you run for the PR. Do not read files.
