@@ -20,7 +20,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 6. Run `drift.mjs <n>`, which lists each path the ticket names as changed, unchanged or gone since its **Drafted against** commit.
 - [ ] 7. A premise that fails on behaviour or shape sends the ticket back, per step 5; a moved count leaves the ticket as it is.
 - [ ] 8. Claim the ticket with `tickets.mjs claim <n>` and move it with `board.mjs move <n> "in progress"`.
-- [ ] 9. Read the docs and rules the project's `CLAUDE.md` names for what the ticket touches. Find the **Sibling** and the seam, and read them.
+- [ ] 9. Read the docs and rules the project's `CLAUDE.md` names for what the ticket touches. Find the **Sibling** and the seam, and read them. Build the smallest change that meets the criteria: reuse what the Sibling shows, else the standard library, else an installed dependency, else minimal new code. Add no abstraction, option or "for later" code nobody asked for.
 - [ ] 10. Work through the Implementation criteria in order, one commit per criterion with its test, docs last. Only a `stack` ticket splits into layers, one PR each, each leaving the program working.
 - [ ] 11. Follow the ticket's **Gating** line: with a flag, gate where the code is constructed; with `none`, build without one.
 - [ ] 12. Start the build branch from the ticket's **Base** and open each PR per [references/branches-and-prs.md](references/branches-and-prs.md); a `stack` ticket starts each layer's branch the same way.
@@ -31,7 +31,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 17. When the ticket's ruling departs from a line of `~/.claude/rules/outputty-*.md`, add one line to the repo's `CLAUDE.md` naming that line and the departure.
 - [ ] 18. Run every Implementation-criteria case and the **How to validate**, and paste each real output into the PR's **Solution** (a `stack` ticket: the top PR).
 - [ ] 19. A failing case goes back to step 13. Go on only when every case passes and the stub list in [references/branches-and-prs.md](references/branches-and-prs.md) prints nothing.
-- [ ] 20. Report in the shape of [references/report.md](references/report.md), and offer `/outputty:dream` in one line.
+- [ ] 20. Report in the shape of [references/report.md](references/report.md), end it with one line: what you skipped or did not check. Offer `/outputty:dream` in one line.
 - [ ] 21. Start a Haiku agent briefed to read the whole PR diff and report three lines: a public API change, possibly breaking functionality, a major refactor.
 - [ ] 22. Return to the coordinator the PR (a `stack` ticket: the top PR), the criteria outputs, the three lines, three lines on what the ticket delivered, the inferences and the follow-up list, as a summary that stands alone: what you did, what you decided and why, what you deferred, and for each claim the `file:line` or command that shows it, written for a reader who has seen neither the ticket nor the code.
 
@@ -52,6 +52,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - Build a ticket as layers only when it carries the `stack` label.
 - When a plan session starts, comment the ticket first and write the Why and What of the prompt.
 - Choose between amending, folding in and filing a new ticket yourself.
+- The tickets you build are planned and mostly mechanical, so call `advisor` rarely: only when the ticket, the docs and the nearest code leave a choice open that is hard to undo. Brief each subagent the same.
 - Make every edit of a layer yourself, and start a subagent only for the merge classifier of step 21; the coordinator starts the ticket agent.
 - Run an independent validator once per ticket against its Implementation criteria, and again only when a criterion failed.
 - Leave the merge and the `READY` message to the coordinator.

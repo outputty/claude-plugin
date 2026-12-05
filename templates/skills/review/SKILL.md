@@ -20,17 +20,21 @@ Copy this checklist into your first reply. Tick each item when done:
 - [ ] 3. **Principles**: check each hunk against `principles.md`.
   - Quote the principle line and the hunk.
   - One finding ends the review. Report it alone, as a `HALT`.
-- [ ] 4. **Useless change**: name the ticket line each hunk serves.
+- [ ] 4. **Claims**: for each Implementation criterion the PR says holds, run its case or open its `file:line`.
+  - A claim is a finding only when a case or a line shows it false. One you could not check is not.
+  - Run the fewest checks that cover every criterion.
+  - A changed signature: grep its callers. A caller the diff breaks is a finding.
+- [ ] 5. **Useless change**: name the ticket line each hunk serves.
   - A hunk that serves no line is a finding. The fix is to delete it.
   - Look for: files the ticket does not name, reformatting, renames, new options or flags, an abstraction with one caller, a file with no caller, dead code, handling for a case that cannot happen.
-- [ ] 5. **Verbosity**: find what a reader does not miss if it goes.
+- [ ] 6. **Verbosity**: find what a reader does not miss if it goes.
   - A comment that restates the code.
   - A docstring longer than its unit.
   - An explanation that repeats one elsewhere.
   - A long name, paragraph or test where a short one works.
   - Give the shorter version, or say delete.
-- [ ] 6. Report the findings, then stop.
-  - Order: Principles, useless change, verbosity. Within an axis, the largest first.
+- [ ] 7. Report the findings, then stop.
+  - Order: Principles, claims, useless change, verbosity. Within an axis, the largest first.
   - Format: `<axis> <file:line> - <what> - <ticket or principle line> - <fix>`.
   - An axis with no finding says `none`.
 
