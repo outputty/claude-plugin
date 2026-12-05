@@ -281,7 +281,7 @@ describe("no prescribed layout", () => {
     assert.match(review, /\*\*Principles\*\*: check each hunk against `principles\.md`/);
     assert.match(review, /\*\*Useless change\*\*: name the ticket line each hunk serves/);
     assert.match(review, /\*\*Verbosity\*\*: find what a reader does not miss if it goes/);
-    assert.match(buildSkillText(), /call `advisor` once for a review at a very high level, with no code detail/);
+    assert.match(buildSkillText(), /`advisor` once, no code: problem, decisions, `principles\.md`/);
     const agent = read("agents/review.md");
     assert.match(agent, /^model: sonnet$/m);
     assert.match(agent, /^skills:\n  - outputty-review$/m);
@@ -295,7 +295,7 @@ describe("no prescribed layout", () => {
       /When the code differs from what the plan assumed, such as a change that did not exist at plan time, compare the difference with the ticket's Implementation criteria and decide between going on and pushing back/,
     );
     assert.doesNotMatch(build, /call `advisor` once on the ticket, its Implementation criteria/);
-    assert.match(build, /start it per the `herdr` skill's Orchestrator case with that `READY` line as its prompt/);
+    assert.match(build, /herdr agent prompt <orchestrator> "READY #<n> PR <pr> into <branch>: <three lines>"/);
     assert.match(build, /When no following ticket settles it, ask through a question session per Questions/);
     assert.match(build, /When a layer needs a new pattern, an experiment or an unplanned design, defer it/);
 
@@ -337,13 +337,13 @@ describe("no prescribed layout", () => {
     assert.match(herdr, /Name every agent with the repo's name and a dash before its role/);
     assert.doesNotMatch(read("hooks/context.md"), /review-<k>/);
     assert.match(read("hooks/context.md"), /acts as the orchestrator per the `herdr` skill/);
-    assert.match(buildSkillText(), /Merge into `main` only when the user, or the orchestrator/);
+    assert.match(buildSkillText(), /only under `GO-AHEAD <branch>` or on the user's say/);
     assert.match(herdr, /When the user said "merge everything", merge that PR yourself/);
     assert.doesNotMatch(buildSkillText(), /Close or reopen a finding only through the review's recheck/);
 
     const review = read("templates/skills/review/SKILL.md");
     const build = buildSkillText();
-    assert.match(build, /call `advisor` once for a review at a very high level, with no code detail/);
+    assert.match(build, /`advisor` once, no code: problem, decisions, `principles\.md`/);
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/plan-comment.md")), false);
     assert.match(build, /When a part is deferred, file it as a `ready` ticket per the `tracker` skill/);
     assert.match(build, /Deferred: <part> - #<m>/);
@@ -397,30 +397,26 @@ describe("a departure from a global rule is recorded in the repo, and is not a c
 describe("the build session is a coordinator, and a ticket agent builds", () => {
   test("it validates each ticket, delegates, keeps a feed and a ledger, and answers questions about the ticket in hand", () => {
     const build = buildSkillText();
-    assert.match(build, /the ticket agents write the code/);
-    assert.match(build, /In the same turn start two read-only subagents on Sonnet/);
-    assert.match(
-      build,
-      /The agent runs on Sonnet at low effort, as its own settings say\. Before each start, rate that piece of work alone[\s\S]*start it with `model: "opus"` only when the piece is truly complex/,
-    );
+    assert.match(build, /ticket agents write the code/);
+    assert.match(build, /`pick\.mjs --feature <branch> <tickets in order>`/);
+    assert.doesNotMatch(build, /read-only subagents/);
+    assert.match(build, /`model: "opus"` if complex/);
     assert.match(
       readFileSync(join(ROOT, "templates/ISSUE_TEMPLATE/task.md"), "utf8"),
       /- Complexity: `simple`, `standard` or `high`\./,
     );
-    assert.match(build, /Those run in parallel/);
-    assert.match(build, /Start each agent of tickets running in parallel with `isolation: "worktree"`/);
-    assert.match(build, /Start the `outputty:ticket` agent in the background, named `ticket-agent-<n>`/);
-    assert.match(build, /Run `feed\.mjs tail` under the `Monitor` tool/);
-    assert.match(build, /`TaskStop` it and send the message again, which resumes it with its context/);
-    assert.match(build, /\*\*Context\*\* \(the ticket in two lines\), \*\*Now\*\*.*\*\*End state\*\*.*\*\*Example\*\*/);
-    assert.match(build, /Reconcile every ticket of the session, not only this one/);
-    assert.match(build, /Make every edit of a layer yourself/);
+    assert.match(build, /parallel: `isolation: "worktree"`/);
+    assert.match(build, /agent, background, `ticket-agent-<n>`/);
+    assert.match(build, /`feed\.mjs tail` under `Monitor`/);
+    assert.match(build, /\*\*Context\*\*, \*\*Now\*\*, \*\*End state\*\*, \*\*Example\*\*/);
+    assert.match(build, /reconcile\.mjs --feature <branch> --tickets <n>,<m>,… --fix/);
     assert.doesNotMatch(build, /Never compact between the PRs of a stack/);
     const agent = readFileSync(join(ROOT, "agents/ticket.md"), "utf8");
     assert.match(agent, /^model: sonnet$/m);
     assert.match(agent, /^effort: low$/m);
     assert.match(agent, /^skills:\n  - outputty-ticket$/m);
-    assert.ok(existsSync(join(ROOT, "templates/skills/build/references/validate-brief.md")));
+    assert.equal(existsSync(join(ROOT, "templates/skills/build/scripts/pick.mjs")), true);
+    assert.equal(existsSync(join(ROOT, "templates/skills/build/references")), false);
   });
 });
 
@@ -725,10 +721,7 @@ describe("the plugin supplies its lines and style", () => {
     const build = buildSkillText();
     assert.match(build, /Find the \*\*Sibling\*\* and the seam, and read them\./);
     assert.doesNotMatch(build, /\*\*Grade\*\*|\*\*Where\*\*|Build the seam that the ticket/);
-    assert.match(
-      buildSkillText(),
-      /List the buildable tickets with `tickets\.mjs list`, or take the tickets the goal names in the order given\.\n- \[ \] 2\. Take the first ticket/,
-    );
+    assert.match(buildSkillText(), /- \[ \] 1\. `tickets\.mjs list` or the goal's tickets, then `pick\.mjs/);
   });
 
   test("a question round covers one topic, which keeps its own plan file, and a picture comes only when the user asks", () => {
@@ -875,16 +868,7 @@ describe("one shape for every skill", () => {
   const glossaryTerms = {
     audit: ["standing lines", "probe", "reader agent", "Next"],
     review: ["hunk", "useless change", "verbosity", "HALT"],
-    build: [
-      "Coordinator",
-      "Ticket agent",
-      "Feed",
-      "Ledger",
-      "Orchestrator",
-      "Feature branch",
-      "Go-ahead",
-      "stop-hook turn",
-    ],
+    build: ["Go-ahead"],
     ticket: [
       "seam",
       "Sibling",
@@ -945,7 +929,7 @@ describe("one shape for every skill", () => {
         .filter((file) => !relative(folder, file).startsWith("evals/"))
         // A lib file is an implementation detail of the script that imports it.
         .filter((file) => !relative(folder, file).includes("/lib/"))
-        .filter((file) => !skillText.includes(relative(folder, file)))
+        .filter((file) => !skillText.includes(basename(file)))
         .map((file) => relative(ROOT, file));
       assert.deepEqual(unnamed, []);
     });
@@ -1169,7 +1153,7 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
         ticket.indexOf("Docs layer: use the `documentation` skill"),
     );
     assert.doesNotMatch(ticket, /advisor|simplify it before the review/);
-    assert.match(coordinator, /When the last layer of a ticket returns/);
+    assert.match(coordinator, /Last layer, \*\*Complexity\*\* not `simple`/);
   });
   test("/build reads the following tickets before it asks the user", () => {
     assert.match(build, /Before any question to the user, read the open, unparked tickets that follow this one/);
@@ -1178,30 +1162,24 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
   });
 
   test("/build merges only when the Haiku classifier reports none of the three, or the user skipped manual review", () => {
-    assert.match(build, /only when a `GO-AHEAD <branch>` is in force or the user said in this session to merge/);
-    assert.match(
-      build,
-      /Merge into `main` only when the user, or the orchestrator on the user's "merge everything", does/,
-    );
+    assert.match(build, /only under `GO-AHEAD <branch>` or on the user's say/);
+    assert.match(build, /else leave it open/);
     assert.match(
       build,
       /run the typecheck command and write type-level tests only after the last layer of the ticket, the last PR of a `stack`, unless the ticket is about aligning typechecks/,
     );
-    assert.match(build, /start its plan session per the `herdr` skill's Plan case with the same Why and What/);
+    assert.match(build, /`outdated`: `tickets\.mjs send-back <n> --why … --what …`, `herdr` Plan case/);
     assert.doesNotMatch(read("skills/herdr/SKILL.md"), /NEEDS-PLANNING|BLOCKED #/);
     assert.match(
       build,
       /Start a Haiku agent briefed to read the whole PR diff and report three lines: a public API change, possibly breaking functionality, a major refactor/,
     );
-    assert.match(build, /Otherwise leave the PR open/);
+    assert.match(build, /else leave it open/);
     assert.doesNotMatch(build, /Merge on the user's go-ahead/);
   });
 
   test("a ticket never branches from another ticket's open PR, and each ticket merges into the feature branch before the next starts", () => {
-    assert.match(
-      build,
-      /merge each ticket's PR into the feature branch as soon as the ticket agent returns it[\s\S]*keep the PRs of different tickets apart/,
-    );
+    assert.match(build, /`layer\.mjs merge <pr> \[--stack\]` only under/);
     const tracker = read("templates/skills/tracker/SKILL.md");
     assert.doesNotMatch(tracker, /Start a build branch from an open blocker's PR/);
     assert.match(
@@ -1316,14 +1294,8 @@ describe("the review is one advisor call, after the commit hook", () => {
 
   test("the coordinator calls the advisor once for a high-level review, and no ticket agent does", () => {
     const coordinator = read("templates/skills/build/SKILL.md");
-    assert.match(
-      coordinator,
-      /read the ticket and `principles\.md` and call `advisor` once for a review at a very high level, with no code detail/,
-    );
-    assert.match(
-      coordinator,
-      /what the problem was, its context, the decisions made and why, and whether they match `principles\.md`/,
-    );
+    assert.match(coordinator, /`advisor` once, no code: problem, decisions, `principles\.md`/);
+    assert.match(coordinator, /problem, decisions, `principles\.md`/);
     const ticket = read("templates/skills/ticket/SKILL.md");
     assert.doesNotMatch(ticket, /advisor|start a review subagent|recheck|settle\.mjs|trial fork|simplify it/);
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/review-loop.md")), false);
@@ -1342,11 +1314,7 @@ describe("the review is one advisor call, after the commit hook", () => {
   });
 
   test("a simple ticket skips the advisor review, and every agent returns a summary that stands alone", () => {
-    assert.match(
-      read("templates/skills/build/SKILL.md"),
-      /and its \*\*Complexity\*\* is not `simple`, read the ticket/,
-    );
-    assert.match(read("templates/skills/build/SKILL.md"), /to end with a summary that stands alone/);
+    assert.match(read("templates/skills/build/SKILL.md"), /\*\*Complexity\*\* not `simple`: `advisor` once/);
     assert.match(
       read("templates/skills/ticket/SKILL.md"),
       /as a summary that stands alone: what you did, what you decided and why/,

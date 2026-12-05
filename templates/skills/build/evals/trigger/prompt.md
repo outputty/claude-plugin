@@ -1,6 +1,6 @@
 ---
 name: trigger-build
-tags: [skills]
+tags: [skills, build]
 plugins: ["../../../.."]
 max_turns: 2
 timeout_seconds: 180

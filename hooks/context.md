@@ -29,7 +29,7 @@ CLAUDE.md wins where it disagrees with a line here.
 - **Base** - a ticket's line naming the branch its build starts from: `main`, or a prototype branch on GitHub.
 - **Stack** - one PR per layer, built only for a ticket labelled `stack`.
 - **Question session** - a plan session a builder starts for one question; it asks the user and answers the builder with `ANSWER <k>`.
-- **Coordinator** and **ticket agent** - the build session, which validates, merges and closes while the ticket agents write the code, and the `outputty:ticket` subagent that builds one ticket or one layer.
+- **Coordinator** and **ticket agent** - the build session, which picks, merges and closes while the ticket agents write the code, and the `outputty:ticket` subagent that builds one ticket or one layer.
 
 ## Changes
 

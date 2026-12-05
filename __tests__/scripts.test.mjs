@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BUILD = join(ROOT, "templates/skills/build/references");
+const BUILD = join(ROOT, "templates/skills/build/scripts");
 const TRACKER = join(ROOT, "templates/skills/tracker/references");
 const HERDR = join(ROOT, "skills/herdr/scripts");
 const load = (path) => import(path);
@@ -336,5 +336,65 @@ describe("the tracker scripts order tickets, refuse a blank send-back and read t
     );
     assert.equal(board.optionFor(other, "todo"), "f75ad846");
     assert.throws(() => board.parseBoard("no board here"), /does not give the board/);
+  });
+});
+
+describe("the build picks tickets by facts a script reads", () => {
+  test("it takes the first buildable ticket and each later one that shares no path, and says why it skips the rest", async () => {
+    const { orchestratePick } = await load(join(BUILD, "lib/pick.mjs"));
+    const ticket = (number, over = {}) => ({
+      number,
+      closed: false,
+      onFeature: false,
+      openBlockers: [],
+      gone: [],
+      paths: ["src/" + number + ".ts"],
+      ...over,
+    });
+    const picked = orchestratePick([
+      ticket(1),
+      ticket(2, { paths: ["src/1.ts"] }),
+      ticket(3, { closed: true }),
+      ticket(4, { openBlockers: [9] }),
+      ticket(5, { gone: ["src/save.ts"] }),
+      ticket(6, { onFeature: true }),
+      ticket(7),
+    ]);
+    assert.deepEqual(picked.take, [1, 7]);
+    assert.deepEqual(
+      picked.skip.map((entry) => [entry.ticket, entry.reason]),
+      [
+        [2, "overlap"],
+        [3, "done"],
+        [4, "blocked"],
+        [5, "outdated"],
+        [6, "done"],
+      ],
+    );
+  });
+});
+
+describe("every script a skill names exists", () => {
+  test("the build, ticket and tracker skills name only scripts that sit in a scripts or references folder", () => {
+    const folders = [BUILD, TRACKER, HERDR];
+    const skills = ["build", "ticket", "tracker"];
+    const files = skills.flatMap((name) =>
+      [
+        join(ROOT, "templates/skills", name, "SKILL.md"),
+        ...(existsSync(join(ROOT, "templates/skills", name, "references"))
+          ? readdirSync(join(ROOT, "templates/skills", name, "references"))
+              .filter((entry) => entry.endsWith(".md"))
+              .map((entry) => join(ROOT, "templates/skills", name, "references", entry))
+          : []),
+      ].filter((path) => existsSync(path)),
+    );
+    const known = new Set(folders.flatMap((folder) => readdirSync(folder)));
+    const named = new Set(
+      files.flatMap((path) => [...readFileSync(path, "utf8").matchAll(/\b([\w-]+\.mjs)\b/g)].map((match) => match[1])),
+    );
+    assert.deepEqual(
+      [...named].filter((name) => !known.has(name)),
+      [],
+    );
   });
 });
