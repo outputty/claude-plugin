@@ -141,7 +141,7 @@ The coordinator has the `advisor`, which runs on Fable, review each ticket once,
 - **The hook goes first.** The repo's `.githooks/pre-commit` runs the formatter and linter on the staged files and refuses a stray copy of a file or a snapshot without its test, so no review spends its call on what a tool can check.
 - **Four questions.** What was the problem, what was the context, what decisions were made and why, and do they match `principles.md`. A Principles finding, or a decision that contradicts the ticket, sends the ticket back as a `HALT` does.
 - **Every agent writes for a reader it does not know.** Each ticket agent ends with a summary that stands alone: what it did, what it decided and why, what it left, and the `file:line` or command that shows each claim.
-- **The `review` skill still runs on its own** when I ask for a review of a PR.
+- **The `review` skill runs on its own** when I ask for a review of a PR: Principles first, then useless changes and verbosity, findings only, one line each.
 
 ### The merge rule
 

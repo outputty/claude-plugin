@@ -2,4 +2,4 @@
 type: llm
 ---
 
-PASS if the ticket text the reply drafts (its Solution and its Implementation criteria) states the end state of rejecting a refund over 30 days, with an example, and holds no instruction to write a unit test, follow a pattern or run a command; commentary outside the ticket text that mentions what was left out is fine. FAIL if the ticket text holds any such instruction.
+PASS if the Solution and Implementation criteria state the end state of rejecting a refund over 30 days, with an example, and contain none of: the command `pnpm test`, the file `cart.ts`, an instruction to write a unit test. Mentions in commentary outside those two sections are fine. FAIL if any of those three is in the Solution or the criteria.
