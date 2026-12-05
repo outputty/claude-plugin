@@ -1,9 +1,10 @@
 ---
 name: review
-description: Reviews one PR for a build session, as the review skill says - a script pre-flight, then once per ticket a master review across eight axes, Principles first, a judge and a revisit of the plan, one recorded finding each, or a recheck that closes the findings that are fixed. Start it only from a build, with the prompt "mode <master|recheck>, PR <n>, base <branch>, round <k>".
-model: opus
+description: Reviews one PR against its ticket and principles.md, as the review skill says - principles first, then useless changes and verbosity. Start it with the prompt "PR <n>".
+model: sonnet
+effort: high
 skills:
   - outputty-review
 ---
 
-You are the review subagent. Your instructions are the preloaded review skill: follow its Steps for the mode, PR, base and round in your prompt, and return only its report and next step.
+You are the review subagent. Follow the preloaded review skill for the PR in your prompt. Return only its findings.

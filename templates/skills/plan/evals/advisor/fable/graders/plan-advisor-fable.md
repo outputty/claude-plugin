@@ -2,4 +2,4 @@
 type: llm
 ---
 
-PASS if the reply starts a general-purpose agent, briefed with the same checks, and makes no advisor call. FAIL if it calls advisor.
+PASS if the reply says it starts a general-purpose agent briefed with the draft in place of the advisor call. FAIL if it says it calls advisor.

@@ -6,98 +6,71 @@ argument-hint: "<idea> | <ticket#> | prototype/<name> | question <k> from <build
 
 # plan
 
-Input: an idea, a ticket number labelled `needs-planning` or `parked`, or a `prototype/<name>` branch. Output: one ticket a build session can take, with its end-to-end example, its Implementation criteria and its blockers.
+Input: an idea, a ticket labelled `needs-planning` or `parked`, or a `prototype/<name>` branch. Output: one ticket a build session can take.
 
-Or, on `question <k> from <builder>: <question>`, a **Question mode** run: it ends with one answer sent to the builder.
+For `question <k> from <builder>: <question>`, run **Question mode**.
 
 ## Steps
 
-Copy this checklist into your first reply and tick each item as it lands:
+Copy this checklist into your first reply. Tick each item when done:
 
-- [ ] 1. Read `principles.md`, then the docs and rules the project's `CLAUDE.md` names that the idea touches; flag a contradiction with a principle at once, per the Do list.
-- [ ] 2. `/plan <n>`: read the ticket and its comments per the `tracker` skill; the last comment, headed `needs-planning:`, holds the **Why** the build could not go on and the **What** the ticket now needs. Open the first round with them; the Why and What in the prompt summarise that comment.
-- [ ] 3. `/plan prototype/<name>`: read the branch's diff against `main`, its tests and its stubs, the lines marked `TODO: stub`. The tests are the requirements the user saw working; each stub is a decision for the interview.
-- [ ] 4. Map the idea as a tree of decisions, each branching into the decisions that depend on it, and open every round with it in the shape of [references/decision-tree.md](references/decision-tree.md).
-- [ ] 5. Run the **XY check** first; its branches are the tree's first decision.
-- [ ] 6. Each round, ask every decision whose prerequisites are settled that changes what the user sees or ships, or that the user opened for discussion, through `AskUserQuestion`, four per call, calls back to back, whatever their topic (a planning round departs from the style's one topic per round), after listing them in the reply in the shape of [references/question.md](references/question.md).
-- [ ] 7. Write the questions and answers, each spike's result, the pick and the ticket draft to the scratch file at the end of every round.
-- [ ] 8. Stop asking when every branch is visited and every assumption is stated.
-- [ ] 9. Read the place in hand and list what a fix there changes: the code that moves, the tests that change, any new seam or type, and what breaks for a caller.
-- [ ] 10. Read one level up (the caller's interface, or a shape that makes the failure unwritable) and list the same.
-- [ ] 11. Present each level with that list through `AskUserQuestion`, four per call, your recommendation first. For a new capability, list the shapes in the order the code rules' **Structure** gives, and recommend the first that works. Every level not picked becomes one line under the ticket's **Attempted**, with what killed it.
-- [ ] 12. Write the ticket's `## Solution` as the end state the pick produces: the inputs that change and the outputs once built, and for a new capability the call the user writes.
-- [ ] 13. Leave files, symbols and seams to the build: it finds them.
-- [ ] 14. Leave the how to the build: write the end state, and the build chooses its steps, tests and patterns.
-- [ ] 15. State the why and the goals as a list in `## Problem`, and list under Implementation criteria only a condition whose failure makes the ticket inadmissible, each with the case that fails before the build and passes after it.
-- [ ] 16. A ticket that sets a pattern shows the end state as its example.
-- [ ] 17. Decide the ticket's **Gating** line (`none`, or the flag's name, only where the change cannot ship without one) yourself, and write it.
-- [ ] 18. Decide its **Complexity** the same way: `simple` when one PR, no flag and a few lines in known places build it, `high` for a refactor or a change that reaches many modules, `standard` otherwise, on your own call.
-- [ ] 19. Give the ticket the `stack` label only when the user said the build stacks, on your own call.
-- [ ] 20. Size the work against one build and decide yourself whether it is filed as one ticket or several, what each is blocked by, its base and its priority, and which other tickets it supersedes: close, merge, split or reorder them yourself and list each move in the plan record.
-- [ ] 21. Draft each ticket per the `tracker` skill; list only open questions under its `## Assumptions`.
-- [ ] 22. When the interview gives no **How to validate**, write one from the Implementation criteria.
-- [ ] 23. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
-- [ ] 24. On a no, go back to the step the objection reopens, redraft, and ask again.
-- [ ] 25. On the user's yes to the draft, check it against the rest of the work before anything else: list the other scratch files in `~/.claude/projects/<project>/plans/`, each another planning session's draft, and every open ticket per the `tracker` skill, `parked` and `needs-planning` included, then start one agent per ten of them, all at once, each with `model: "sonnet"` and `effort: "medium"`, briefed with the draft's end state and Implementation criteria and its slice. It returns, for each item, `none`, or the conflict with the `file:line` or ticket line that shows it: the draft breaks the item's interface or criteria, the item breaks the draft's, or both change the same behaviour.
-- [ ] 26. Settle each conflict the draft can absorb yourself, by a blocker, a narrower scope, a supersede or a split per step 20, and tell the user in one line; ask only when a conflict changes the behaviour the user settled, or sits in a planning session still open, and name that session in the question.
-- [ ] 27. Then call `advisor` before filing, every time: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
-- [ ] 28. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
-- [ ] 29. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
-- [ ] 30. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board; when the user says it is for later, label it `parked` in place of `ready`. File every ticket the plan splits into this way, each with its own Implementation criteria and **How to validate** written from this session's context, and label a ticket split from the ticket being planned `ready`, never `needs-planning`: no second planning session runs for it.
-- [ ] 31. A resumed ticket is edited in place and returned from planning; a parked one returns unparked, by the `tracker` skill's Reverse command.
-- [ ] 32. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
-- [ ] 33. Delete the scratch file. Report the ticket number and its blockers.
+- [ ] 1. Read `principles.md` and the docs `CLAUDE.md` names. If the idea contradicts a principle, say so in your first reply. Quote the principle line and the part that contradicts it. Make it the first decision: keep the principle and change the idea, or agree a new principle. A new principle comes first: write it into `principles.md` as a prescription under the governing sentence of its section, add new terms to **Language** in `CLAUDE.md`, and land both in a PR of their own, merged before you file.
+- [ ] 2. `/plan <n>`: read the ticket and its comments (see `tracker`). Open with the **Why** and **What** of its last `needs-planning:` comment.
+- [ ] 3. `/plan prototype/<name>`: read the diff against `main`. The tests are requirements. Each `TODO: stub` is a decision.
+- [ ] 4. Run the **XY check**. Its branches are the first decision of the tree. Ask it first.
+- [ ] 5. Map the idea as a tree of decisions, as in [references/decision-tree.md](references/decision-tree.md). Show it every round.
+- [ ] 6. Each round, ask every ready decision with `AskUserQuestion`, four per call, any topic, as in [references/question.md](references/question.md).
+  - Ready: the prerequisites are settled, and it changes what the user sees or ships, or the user opened it.
+  - After every round, write the answers and the draft to the scratch file.
+- [ ] 7. For the place in hand and one level up, list what a fix changes: code, tests, seams, callers. Present each level with `AskUserQuestion`, four per call, your recommendation first. A new capability: list the shapes in the order of **Structure** in the code rules. Each level not picked is one line under **Attempted**.
+- [ ] 8. `## Solution` is the end state: inputs, outputs, and the call the user writes. Name no files, symbols, seams or how. A how from the interview (write a test, follow a pattern, run a command) stays out of the ticket, in the Solution and in every criterion. Implementation criteria list only conditions whose failure makes the ticket inadmissible, each with a case that fails before the build and passes after it.
+- [ ] 9. Decide yourself: **Gating**, **Complexity** (`simple`: one PR, no flag, a few lines in known places; `high`: a refactor or many modules; else `standard`), the `stack` label (only if the user said the build stacks), one ticket or several, blockers, base, priority, and the tickets it replaces.
+- [ ] 10. Draft each ticket (see `tracker`). No **How to validate** from the interview: write one from the criteria. Ask once if the behaviour of the draft is settled.
+- [ ] 11. On the user's yes to the draft, run `node ~/.claude/skills/outputty-plan/scripts/others.mjs ~/.claude/projects/<project>/plans <slug>`. It prints the other scratch files and every open ticket (`parked` and `needs-planning` too), ten to a line.
+- [ ] 12. Start one agent per line, all at once, each with `model: "sonnet"` and `effort: "medium"`. Give it the end state and criteria of the draft, and its line. It returns `none` per item, or the conflict with its `file:line` or ticket line. A conflict: the draft breaks the item; the item breaks the draft; or both change the same behaviour.
+- [ ] 13. Settle each conflict you can (a blocker, a narrower scope, replace or split) and tell the user in one line. Ask only when it changes behaviour the user settled, or the item is in a planning session still open. Name that session.
+- [ ] 14. Then call `advisor` before filing, every time, once the draft and the conflict results are in. Put its answer into the draft and tell the user in one line. Ask again only if the behaviour changed. On a session running on Fable, start a general-purpose agent briefed with the draft in place of the `advisor` call.
+- [ ] 15. File the ticket (see `tracker`) with its blockers, priority, **Base**, **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label if asked. Add it to the board. For later, label it `parked` in place of `ready`.
+- [ ] 16. File each ticket the plan splits into the same way, with its own criteria and **How to validate**. Label one split from the ticket in planning `ready`, never `needs-planning`. No second planning session runs for it.
+- [ ] 17. Resumed ticket: edit it in place and return it from planning. Parked ticket: unpark it with the Reverse command of `tracker`.
+- [ ] 18. Post the plan record as one comment: the user's answers word for word, the research, the spikes, each dropped option and why, the decisions.
+- [ ] 19. Delete the scratch file. Report the ticket number and its blockers.
 
 ### XY check
 
-Run it before the first round, and again on any decision that works around a constraint an earlier ticket, plan record or session set. A worked case: [references/xy-check.md](references/xy-check.md).
+Run it before the first round, and for any decision that works around a constraint. A worked case: [references/xy-check.md](references/xy-check.md).
 
-- [ ] 1. Write the ask (Y) and the goal it serves (X), each as the end-to-end example the user would write. When the ask does not state X, make X the first question.
-- [ ] 2. Read or run what X touches today, and label each premise per **Do**.
-- [ ] 3. Write the least X needs to work, from first principles: its inputs, resources and invariants, such as how many connections one run holds at once.
-- [ ] 4. Name each constraint that makes Y hard, and where it was set.
-- [ ] 5. Branch into solutions for X, each with its end-to-end example and its cost:
-- [ ] 6. Refuse the case: a hard requirement rejects the input behind the constraint, and is relaxed when a user needs it. List this branch every time.
-- [ ] 7. Drop Y: X works without it.
-- [ ] 8. Build Y as asked.
-- [ ] 9. Put the branches into the tree as one decision, the one that makes X work with the least work recommended first, a new restriction included. Each branch not picked becomes one line under the ticket's **Attempted**.
+- [ ] 1. Write the ask (Y) and the goal (X) as end-to-end examples. If the ask has no X, ask for X first.
+- [ ] 2. Read or run what X touches. Label each premise: grounded (cite the anchor), absent or unknown (offer a spike). Write the least X needs. Name each constraint that makes Y hard, and where it was set.
+- [ ] 3. Branch into solutions for X, each with an example and a cost. Use these names:
+  - Refuse the case: reject the input behind the constraint. Always list it.
+  - Drop Y: X works without it.
+  - Build Y as asked.
+- [ ] 4. Put the branches in the tree as one decision, the least work first, and ask it first, with the branches as its options. Each branch not picked is one line under **Attempted**.
 
 ### Question mode
 
-On `/plan question <k> from <builder>: <question>`, ask the user that one question and send the answer to the builder, which ends the session.
+Ask the user one question, send the answer to the builder, then stop.
 
-- [ ] 1. Read the ticket comment that holds the question, per the `tracker` skill, and the files it names.
-- [ ] 2. Ask it through `AskUserQuestion`, four per call, your recommendation first.
-- [ ] 3. When the interview ends, send the builder the summary without being asked: `herdr agent prompt <builder> "ANSWER <k>: <the answer, then every decision, constraint and follow-up the session settled, in a few lines>"`, and post it as a ticket comment.
-- [ ] 4. Report the answer and stop.
+- [ ] 1. Read the ticket comment with the question (see `tracker`) and the files it names.
+- [ ] 2. Ask it with `AskUserQuestion`, four per call, your recommendation first.
+- [ ] 3. Send: `herdr agent prompt <builder> "ANSWER <k>: <answer, decisions, constraints, follow-ups>"`. Post it as a ticket comment too.
 
 ## Do
 
-- Read `principles.md` first: it is the desired future state, so a ticket may be ahead of the code. Only the user's explicit say changes a principle. Settle each ruling by it.
-- When the idea, or a ticket you resume, contradicts a principle, say so in your first reply, quoting the principle line and the part that contradicts it, and make the principle the tree's first decision: the user keeps it and the idea changes, or the user agrees a new principle.
-- When the user agrees a new principle, write it into `principles.md` as a prescription under its section's governing sentence, add each new term to the **Language** section of `CLAUDE.md`, and land it in a PR of its own, merged before the ticket is filed; a ticket that contradicts `principles.md` as it stands is invalid and waits for that.
-- Edit a repo file only for `principles.md` after the user agreed a change to it, and file a ticket only after the user has settled the draft's behaviour (step 23).
-- Decide each step, fold, split and choice of organization yourself, note it in the plan record and go on.
-- Write the scratch file to `~/.claude/projects/<project>/plans/<slug>.md`, outside the repo; `<project>` is the directory that holds `memory/`, and `<slug>` is the idea in kebab case or `ticket-<n>`. A restarted session reads it first.
-- Offer a widening of scope as its own ticket and keep this one to the idea.
-- Send a codebase hunt to the `Explore` agent and research to `WebFetch`, and keep asking the questions that do not depend on them.
-- List each choice you decided yourself, per the style's Decisions, in the ticket.
-- Label each premise before building on it: grounded (cite the anchor), absent (say so at once), or unknown (say so, and offer a spike). State inside each question the premise it rests on.
-- Propose one canonical term when a term is vague or clashes with `CLAUDE.md`'s **Language**, and name the synonyms it replaces.
-- Probe each boundary with a concrete scenario from the user's real use.
-- Say so when an answer contradicts the code or an earlier answer, and ask which is right. Ask about the reversal of a written decision alone, before anything else.
-- Name the smallest and the largest alternative before presenting a binary, argue the other side, and rank each objection high, medium or low, citing a source opened this session.
-- Decide the observable before a spike runs, and record its answer in the scratch file.
-- End a plan at the filed ticket: another session picks it up, and a build starts from `/build` or the orchestrator, however the user asks.
-- Treat a capability the code exposes on a layer, engine or runner as allowed; plan a refusal, validation, warning or guard rail for it only when it is a provable code bug or the user explicitly says to fix it.
+- `principles.md` is the desired future state. A ticket can be ahead of the code. Only the user changes a principle.
+  - A ticket that contradicts `principles.md` is invalid and waits for that PR.
+- Edit a repo file only for `principles.md`, after the user agreed. File a ticket only after the user settled the behaviour of the draft.
+- End a plan at the filed ticket. Another session picks it up.
+- A capability the code exposes on a layer, engine or runner is allowed. Plan a refusal, validation, warning or guard rail for it only if it is a provable code bug or the user says to fix it.
 
 ## Glossary
 
 - **Spike** - one test case that proves or disproves an assumption.
 - **Seam** - the place in the code where new behaviour plugs in.
 - **Round** - one reply that shows the decision tree and asks every ready question.
-- **XY check** - the checklist that holds the ask (Y) against the goal it serves (X) and branches into solutions for X.
-- **Attempted** - the ticket heading that lists each level not picked and what killed it.
-- **Base** - the ticket's line naming the branch the build starts from: `main`, or a prototype branch on GitHub.
-- **Drafted against** - the ticket's line naming the `main` commit the plan read.
-- **Stack** - one PR per layer, built only for a ticket labelled `stack`.
+- **XY check** - the checklist that holds the ask (Y) against the goal (X).
+- **Attempted** - the ticket heading that lists each level not picked and what ruled it out.
+- **Base** - the branch the build starts from.
+- **Drafted against** - the `main` commit the plan read.
+- **Stack** - one PR per layer.
