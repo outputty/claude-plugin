@@ -629,7 +629,10 @@ describe("spikes and test runs stay small", () => {
 
   test("planning runs the XY check before the first round and on every workaround, and always lists refusing the case", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
-    assert.match(plan, /Run the \*\*XY check\*\*\. Its branches are the first decision of the tree/);
+    assert.match(
+      plan,
+      /Run the \*\*XY check\*\*, and ask of each feature, fix and assumption what need it serves[\s\S]*Its branches are the first decision of the tree/,
+    );
     assert.match(plan, /Run it before the first round, and for any decision that works around a constraint/);
     assert.match(plan, /Refuse the case: reject the input behind the constraint\. Always list it/);
   });
@@ -1152,7 +1155,7 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
       ticket.indexOf("commit it through the repo's pre-commit hook") <
         ticket.indexOf("Docs layer: use the `documentation` skill"),
     );
-    assert.doesNotMatch(ticket, /advisor|simplify it before the review/);
+    assert.doesNotMatch(ticket, /call `advisor` once|master review|simplify it before the review/);
     assert.match(coordinator, /Last layer, \*\*Complexity\*\* not `simple`/);
   });
   test("/build reads the following tickets before it asks the user", () => {
@@ -1297,7 +1300,14 @@ describe("the review is one advisor call, after the commit hook", () => {
     assert.match(coordinator, /`advisor` once, no code: problem, decisions, `principles\.md`/);
     assert.match(coordinator, /problem, decisions, `principles\.md`/);
     const ticket = read("templates/skills/ticket/SKILL.md");
-    assert.doesNotMatch(ticket, /advisor|start a review subagent|recheck|settle\.mjs|trial fork|simplify it/);
+    assert.doesNotMatch(
+      ticket,
+      /call `advisor` once|master review|start a review subagent|recheck|settle\.mjs|trial fork|simplify it/,
+    );
+    assert.match(
+      ticket,
+      /call `advisor` rarely: only when the ticket, the docs and the nearest code leave a choice open that is hard to undo/,
+    );
     assert.equal(existsSync(join(ROOT, "templates/skills/ticket/references/review-loop.md")), false);
   });
 
