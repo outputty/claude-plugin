@@ -38,13 +38,15 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 22. When the interview gives no **How to validate**, write one from the Implementation criteria.
 - [ ] 23. Then ask once whether the draft's behaviour is settled; the organization is not part of that question.
 - [ ] 24. On a no, go back to the step the objection reopens, redraft, and ask again.
-- [ ] 25. On the user's yes to the draft, call `advisor` before filing, every time: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
-- [ ] 26. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
-- [ ] 27. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
-- [ ] 28. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board; when the user says it is for later, label it `parked` in place of `ready`.
-- [ ] 29. A resumed ticket is edited in place and returned from planning; a parked one returns unparked, by the `tracker` skill's Reverse command.
-- [ ] 30. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
-- [ ] 31. Delete the scratch file. Report the ticket number and its blockers.
+- [ ] 25. On the user's yes to the draft, check it against the rest of the work before anything else: list the other scratch files in `~/.claude/projects/<project>/plans/`, each another planning session's draft, and every open ticket per the `tracker` skill, `parked` and `needs-planning` included, then start one agent per ten of them, all at once, each with `model: "sonnet"` and `effort: "medium"`, briefed with the draft's end state and Implementation criteria and its slice. It returns, for each item, `none`, or the conflict with the `file:line` or ticket line that shows it: the draft breaks the item's interface or criteria, the item breaks the draft's, or both change the same behaviour.
+- [ ] 26. Settle each conflict the draft can absorb yourself, by a blocker, a narrower scope, a supersede or a split per step 20, and tell the user in one line; ask only when a conflict changes the behaviour the user settled, or sits in a planning session still open, and name that session in the question.
+- [ ] 27. Then call `advisor` before filing, every time: it checks each claim in the draft against its source, flags anything the problem does not need, and checks the change is the smallest that fixes the root cause.
+- [ ] 28. Fold what it found into the draft and tell the user in one line what changed; ask again only when a finding changed the behaviour.
+- [ ] 29. On a session running on Fable, start a general-purpose agent briefed with the same checks in place of the `advisor` call.
+- [ ] 30. File the ticket per the `tracker` skill, with its blockers, a priority, its **Base** (`main`, or the prototype branch the plan started from), its **Drafted against** (`git rev-parse origin/main` after `git fetch origin main`) and the `stack` label when the user asked for one, and add it to the board; when the user says it is for later, label it `parked` in place of `ready`. File every ticket the plan splits into this way, each with its own Implementation criteria and **How to validate** written from this session's context, and label a ticket split from the ticket being planned `ready`, never `needs-planning`: no second planning session runs for it.
+- [ ] 31. A resumed ticket is edited in place and returned from planning; a parked one returns unparked, by the `tracker` skill's Reverse command.
+- [ ] 32. Post the plan record on the ticket as one comment: the user's answers word for word, the research, the spikes, every option and why it was dropped, and the decisions.
+- [ ] 33. Delete the scratch file. Report the ticket number and its blockers.
 
 ### XY check
 

@@ -1401,13 +1401,42 @@ describe("a parked ticket is hidden from every list and pick until the user asks
   });
 });
 
+describe("plan checks the draft against the other planning sessions and open tickets before the advisor", () => {
+  test("Sonnet agents at medium effort, one per ten items, report each conflict with its source", () => {
+    const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
+
+    assert.match(plan, /\n- \[ \] 25\. On the user's yes to the draft, check it against the rest of the work/);
+    assert.match(plan, /other scratch files in `~\/\.claude\/projects\/<project>\/plans\/`/);
+    assert.match(plan, /every open ticket per the `tracker` skill, `parked` and `needs-planning` included/);
+    assert.match(plan, /one agent per ten of them, all at once, each with `model: "sonnet"` and `effort: "medium"`/);
+    assert.match(
+      plan,
+      /the draft breaks the item's interface or criteria, the item breaks the draft's, or both change the same behaviour/,
+    );
+    assert.match(
+      plan,
+      /ask only when a conflict changes the behaviour the user settled, or sits in a planning session still open/,
+    );
+  });
+});
+
+describe("plan files every ticket it splits into as ready", () => {
+  test("a ticket split from the ticket being planned is never left for a second planning session", () => {
+    const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
+
+    assert.match(plan, /label a ticket split from the ticket being planned `ready`, never `needs-planning`/);
+    assert.match(plan, /no second planning session runs for it/);
+  });
+});
+
 describe("plan checks the draft with the advisor before it files", () => {
   test("the advisor step comes after the user's yes to a draft and before the plan record and the ticket", () => {
     const plan = readFileSync(join(ROOT, "templates/skills/plan/SKILL.md"), "utf8");
     const at = (text) => plan.indexOf(text);
 
-    assert.match(plan, /\n- \[ \] \d+\. On the user's yes to the draft, call `advisor` before filing/);
-    assert.ok(at("Size the work against one build") < at("call `advisor` before filing"));
+    assert.match(plan, /\n- \[ \] \d+\. Then call `advisor` before filing/);
+    assert.ok(at("Size the work against one build") < at("check it against the rest of the work"));
+    assert.ok(at("check it against the rest of the work") < at("call `advisor` before filing"));
     assert.ok(at("call `advisor` before filing") < at("File the ticket per the `tracker` skill, with its blockers"));
     assert.match(plan, /smallest that fixes the root cause/);
   });
