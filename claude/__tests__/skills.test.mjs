@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join, dirname, relative, resolve, extname, basename, sep } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
+const REPO_ROOT = resolve(ROOT, "..");
 
 /** The coordinator skill and the ticket skill it hands each ticket to, which together are what a build reads. */
 const buildSkillText = () =>
@@ -201,7 +202,7 @@ describe("no prescribed layout", () => {
   const retiredDocs = /\b(?:product|architecture|examples|roadmap)\.md\b|outputty:(?:begin|end)/;
   const shipped = [
     ...["templates", "skills", "hooks", "output-styles"].flatMap((dir) => walk(join(ROOT, dir))),
-    join(ROOT, "README.md"),
+    join(REPO_ROOT, "README.md"),
   ].filter((file) => extname(file) === ".md");
 
   test("no template, skill, standing line, style or README names a retired doc or the managed-block marker", () => {
@@ -276,7 +277,7 @@ describe("no prescribed layout", () => {
   });
 
   test("the review is a skill of three axes run by a Sonnet subagent, and the builder commits small and handles a block through the advisor and the orchestrator", () => {
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     const review = read("templates/skills/review/SKILL.md");
     assert.match(review, /\*\*Principles\*\*: check each hunk against `principles\.md`/);
     assert.match(review, /\*\*Useless change\*\*: name the ticket line each hunk serves/);
@@ -322,7 +323,7 @@ describe("no prescribed layout", () => {
   });
 
   test("a build has the advisor review its PR once, and the review skill keeps its own findings and recheck for a manual review", () => {
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     const herdr = read("skills/herdr/SKILL.md");
     assert.match(herdr, /\*\*Build\*\*, in the agents tab: `build --ticket <n>/);
     assert.match(herdr, /named `<repo>-orchestrator`/);
@@ -442,7 +443,7 @@ describe("a build settles open rulings, and principles.md is read by plan, build
   });
 
   test("principles.md is required by the standing lines, drafted by init, and read by plan, build and review", () => {
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     assert.match(
       read("hooks/context.md"),
       /Every repo holds `principles\.md` at its root, in no fixed format: a high-level description of the project, what is being built and what must be built, always written as the desired future state/,
@@ -511,7 +512,7 @@ describe("a plan decides low-level choices itself", () => {
 
 // A build stacks only on the user's opt-in: the `stack` label set at planning, never the size of the change.
 describe("one PR per ticket by default", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
 
   test("build picks no shape by the size of the change", () => {
     assert.doesNotMatch(buildSkillText(), /\d+\s+(?:or more\s+)?added lines/);
@@ -539,7 +540,7 @@ describe("one PR per ticket by default", () => {
 
 // A prototype is a cheap Haiku session in its own tab and worktree; its stubs are the build's to replace.
 describe("prototype hands a published branch to plan and build", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
 
   test("prototype writes tests first, stubs with an exact marker, and opens no PR", () => {
     const prototype = read("templates/skills/prototype/SKILL.md");
@@ -641,7 +642,7 @@ describe("spikes and test runs stay small", () => {
 // The plugin, not init, supplies its lines and its style, so an upgrade reaches every session.
 // Spec: https://code.claude.com/docs/en/hooks.md#sessionstart - plain stdout becomes context, capped at 10,000 characters.
 describe("the plugin supplies its lines and style", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
 
   test("the SessionStart hook prints hooks/context.md whole, under the 10,000-character cap", () => {
     const [entry] = JSON.parse(read("hooks/hooks.json")).hooks.SessionStart;
@@ -801,7 +802,7 @@ describe("the plugin supplies its lines and style", () => {
 
 // The code rules live in one file that the build skill writes by and the audit skill checks against.
 describe("the code rules have one home, and the audit covers all of them", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
   const audit = read("templates/skills/audit/SKILL.md");
   const build = buildSkillText();
 
@@ -854,7 +855,7 @@ describe("the code rules have one home, and the audit covers all of them", () =>
 
 // Every skill takes one shape: a domain skill lists Do and Don't by tool or topic, a procedure skill runs Steps.
 describe("one shape for every skill", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
   const proceduralSkills = [
     "audit",
     "build",
@@ -996,7 +997,7 @@ describe("one shape for every skill", () => {
     assert.match(template, /## The domain shape/);
     assert.match(template, /## The procedure shape/);
     assert.match(read("skills/init/SKILL.md"), /templates\/skill-template\.md` → `~\/\.claude\/skill-template\.md/);
-    assert.match(read("CLAUDE.md"), /~\/\.claude\/skill-template\.md/);
+    assert.match(readFileSync(join(REPO_ROOT, "CLAUDE.md"), "utf8"), /~\/\.claude\/skill-template\.md/);
   });
 });
 
@@ -1015,7 +1016,7 @@ describe("a workflow skill's top level is Steps, Do and Glossary", () => {
 
 describe("the plugin names two advisor calls and no others", () => {
   test("context.md holds no advisor rule, the plan calls it before filing every time, and the review skill does not consult it", () => {
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     assert.doesNotMatch(read("hooks/context.md"), /Call `advisor`/);
     assert.match(
       read("templates/skills/plan/SKILL.md"),
@@ -1027,7 +1028,7 @@ describe("the plugin names two advisor calls and no others", () => {
 
 describe("language use is a rule of the style, and every specific term is a line of context.md", () => {
   test("the style holds the language rule, context.md holds the plugin terms, and principles carry their terms to CLAUDE.md", () => {
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     const style = read("output-styles/outputty.md");
     assert.match(style, /\n## Language\n/);
     assert.match(style, /Write each line as a prescription, a scenario and its action/);
@@ -1078,7 +1079,7 @@ describe("a parked ticket is hidden from every list and pick until the user asks
     assert.equal(order.isBuildable(ticket), false);
     assert.equal(order.isBuildable({ ...ticket, labels: ["ready"] }), true);
     assert.equal(order.statusOf(ticket), "parked");
-    const read = (path) => readFileSync(join(ROOT, path), "utf8");
+    const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
     const tracker = read("templates/skills/tracker/SKILL.md");
     assert.match(tracker, /List the open, unparked tickets in build order/);
     assert.match(tracker, /On "show parked tickets", run `tickets\.mjs list --parked`/);
@@ -1145,7 +1146,7 @@ describe("plan checks the draft with the advisor before it files", () => {
 
 // The build follows the flow in the README: simplify, review, merge by rule, loop over what is buildable.
 describe("the build flow: simplify before review, merge by rule, branch from an open PR, loop", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
   const build = buildSkillText();
 
   test("/build commits through the hook and the docs layer, and the coordinator reviews after the last layer", () => {
@@ -1219,7 +1220,7 @@ describe("the build flow: simplify before review, merge by rule, branch from an 
 
 // A research session, a loop build session and every Herdr session start the same way.
 describe("herdr opens research and loop sessions, in bypass-permissions mode, with no turn cap", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
 
   test("/research is a user skill with a Herdr case on Opus 5.5 started with --effort ultracode and ends in docs/research/<slug>.md", () => {
     const skill = read("templates/skills/research/SKILL.md");
@@ -1257,7 +1258,7 @@ describe("herdr opens research and loop sessions, in bypass-permissions mode, wi
 
 // The README is the one doc: one flowchart, short paragraphs, and no pointer to a deleted doc.
 describe("the README is the only doc", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
   const deleted = [
     ".claude/product.md",
     ".claude/architecture.md",
@@ -1267,15 +1268,20 @@ describe("the README is the only doc", () => {
   ];
 
   test("the five split docs are gone and nothing in the repo points at them", () => {
-    for (const path of deleted) assert.equal(existsSync(join(ROOT, path)), false, path);
+    for (const path of deleted) assert.equal(existsSync(join(REPO_ROOT, path)), false, path);
     const pointer = /\.claude\/(product|architecture|examples|roadmap)\.md|docs\/security\.md/;
-    for (const path of ["README.md", "CLAUDE.md", "skills/init/SKILL.md", "hooks/context.md"]) {
-      assert.doesNotMatch(read(path), pointer, path);
+    for (const [base, path] of [
+      [REPO_ROOT, "README.md"],
+      [REPO_ROOT, "CLAUDE.md"],
+      [ROOT, "skills/init/SKILL.md"],
+      [ROOT, "hooks/context.md"],
+    ]) {
+      assert.doesNotMatch(readFileSync(join(base, path), "utf8"), pointer, path);
     }
   });
 
   test("the README holds the flow as its one flowchart, and no paragraph runs past three sentences", () => {
-    const readme = read("README.md");
+    const readme = readFileSync(join(REPO_ROOT, "README.md"), "utf8");
     const flowcharts = readme.match(/^```mermaid\n[\s\S]*?^```$/gm) ?? [];
     assert.equal(flowcharts.length, 1);
     assert.match(flowcharts[0], /^```mermaid\nsequenceDiagram/);
@@ -1293,7 +1299,7 @@ describe("the README is the only doc", () => {
 });
 
 describe("the review is one advisor call, after the commit hook", () => {
-  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const read = (path) => readFileSync(join(path.startsWith(".github/") ? REPO_ROOT : ROOT, path), "utf8");
 
   test("the coordinator calls the advisor once for a high-level review, and no ticket agent does", () => {
     const coordinator = read("templates/skills/build/SKILL.md");

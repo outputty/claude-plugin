@@ -7,7 +7,9 @@ set -euo pipefail
 shopt -s nullglob
 skills=$1 rules=$2 out=$3
 root=$(cd "$(dirname "$0")/../../.." && pwd)
-version=$(jq -r '.plugins[0].version // .version' "$root/.claude-plugin/marketplace.json")
+manifest="$root/.claude-plugin/marketplace.json"
+[ -f "$manifest" ] || manifest="$root/../.claude-plugin/marketplace.json"
+version=$(jq -r '.plugins[0].version // .version' "$manifest")
 
 rm -rf "$out"
 mkdir -p "$out/.claude-plugin" "$out/hooks" "$out/skills" "$out/templates/rules" "$out/evals/skills/trigger"

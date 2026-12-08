@@ -6,7 +6,7 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test"
+    "test": "node --test '*/__tests__/*.test.mjs'"
   },
   "devDependencies": {
     "prettier": "^3.9.4"

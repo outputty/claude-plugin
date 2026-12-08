@@ -18,7 +18,7 @@ Copy this checklist into your first reply. Tick each item when done:
 - [ ] 2. `/plan <n>`: read the ticket and its comments (see `tracker`). Open with the **Why** and **What** of its last `needs-planning:` comment.
 - [ ] 3. `/plan prototype/<name>`: read the diff against `main`. The tests are requirements. Each `TODO: stub` is a decision.
 - [ ] 4. Run the **XY check**, and ask of each feature, fix and assumption what need it serves. Drop what the need does not justify. Its branches are the first decision of the tree. Ask it first.
-- [ ] 5. Map the idea as a tree of decisions, as in [references/decision-tree.md](references/decision-tree.md). Show it every round.
+- [ ] 5. Run the **Spikes** rules. Map the idea as a tree of decisions, as in [references/decision-tree.md](references/decision-tree.md). Show it every round.
 - [ ] 6. Each round, ask every ready decision with `AskUserQuestion`, four per call, any topic, as in [references/question.md](references/question.md).
   - Ready: the prerequisites are settled, and it changes what the user sees or ships, or the user opened it.
   - After every round, write the answers and the draft to the scratch file.
@@ -47,6 +47,17 @@ Run it before the first round, and for any decision that works around a constrai
   - Drop Y: X works without it.
   - Build Y as asked.
 - [ ] 4. Put the branches in the tree as one decision, the least work first, and ask it first, with the branches as its options. Each branch not picked is one line under **Attempted**.
+
+### Spikes
+
+Run them before you object, claim or recommend.
+
+- Object to the user's idea only after a spike shows it. Show the command and its output.
+- Try the user's own direction first, in their words. Then the alternatives.
+- A blocker is not an answer. Try every fix you can name, one spike each, before you return. Return each fix with its output.
+- A claim about behaviour has its command and output beside it, or says "not run". A later run that contradicts an earlier claim is the first line of the reply.
+- Show a design as one runnable example in the user's own shape, covering every case that exists today. List what it supports.
+- Keep a **Settled** list in the scratch file. After a compaction, read it and the user's first message before the next round.
 
 ### Question mode
 

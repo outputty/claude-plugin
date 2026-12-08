@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const REPO_ROOT = join(ROOT, "..");
 const BUILD = join(ROOT, "templates/skills/build/scripts");
 const TRACKER = join(ROOT, "templates/skills/tracker/references");
 const HERDR = join(ROOT, "skills/herdr/scripts");
@@ -317,7 +318,7 @@ describe("the tracker scripts order tickets, refuse a blank send-back and read t
 
   test("the board is read from this repo's one-line Board entry and from a bullet-per-id layout", async () => {
     const board = await load(join(TRACKER, "lib/board.mjs"));
-    const parsed = board.parseBoard(readFileSync(join(ROOT, "CLAUDE.md"), "utf8"));
+    const parsed = board.parseBoard(readFileSync(join(REPO_ROOT, "CLAUDE.md"), "utf8"));
     assert.equal(parsed.org, "outputty");
     assert.equal(parsed.number, "4");
     assert.equal(board.optionFor(parsed, "in progress"), "47fc9ee4");
