@@ -11,7 +11,17 @@
  *   node antigravity/scripts/eval.mjs --case reply-why,names-monthly --out tmp/agy-eval
  */
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
@@ -366,6 +376,58 @@ async function gradeOne(grader, testCase, parsed, opts) {
   return { name: grader.name, type: String(type), passed: false, detail: `unsupported grader type: ${type}` };
 }
 
+/** Installs a workspace PreToolUse hook blocking reads outside the temp eval workspace. */
+function installHermeticGuard(workspace) {
+  const realRoot = realpathSync(workspace);
+  const agentsDir = join(workspace, ".agents");
+  mkdirSync(agentsDir, { recursive: true });
+  const guardPath = join(agentsDir, "eval-guard.mjs");
+  writeFileSync(
+    guardPath,
+    `import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { resolve } from "node:path";
+
+const roots = [${JSON.stringify(workspace)}, ${JSON.stringify(realRoot)}];
+let input = {};
+try {
+  input = JSON.parse(readFileSync(0, "utf8"));
+} catch {}
+const args = input?.toolCall?.args ?? {};
+const pathKeys = ["Path", "AbsolutePath", "DirectoryPath", "SearchPath", "SearchDirectory", "TargetFile", "path"];
+for (const key of pathKeys) {
+  const raw = args[key];
+  if (typeof raw !== "string" || !raw.trim()) continue;
+  const expanded = raw.startsWith("~/") ? resolve(homedir(), raw.slice(2)) : raw === "~" ? homedir() : raw;
+  const abs = resolve(roots[0], expanded);
+  const inside = roots.some((r) => abs === r || abs.startsWith(r + "/"));
+  if (!inside) {
+    process.stdout.write(JSON.stringify({ decision: "deny", reason: "Hermetic eval: path outside workspace is blocked." }));
+    process.exit(0);
+  }
+}
+process.stdout.write(JSON.stringify({ decision: "allow" }));
+`,
+  );
+  writeFileSync(
+    join(agentsDir, "hooks.json"),
+    JSON.stringify(
+      {
+        "eval-hermetic-guard": {
+          PreToolUse: [
+            {
+              matcher: "read_file|view_file|find_by_name|grep_search|list_dir",
+              hooks: [{ type: "command", command: `node ${guardPath}`, timeout: 5 }],
+            },
+          ],
+        },
+      },
+      null,
+      2,
+    ),
+  );
+}
+
 /** Runs one case in an isolated workspace with the Antigravity plugin mounted. */
 async function executeCaseRun(testCase, runIndex, opts) {
   const workspace = mkdtempSync(join(tmpdir(), `agy-eval-${testCase.name}-`));
@@ -374,18 +436,14 @@ async function executeCaseRun(testCase, runIndex, opts) {
       const seed = await runProcess("bash", [testCase.scaffoldScript], { cwd: workspace, timeoutMs: 30_000 });
       if (seed.code !== 0) throw new Error(`scaffold failed: ${seed.stderr}`);
     }
+    installHermeticGuard(workspace);
     if (!opts.noPlugin) {
       const mountDir = join(workspace, ".agents/plugins/outputty");
       mkdirSync(dirname(mountDir), { recursive: true });
+      const excludedTopDirs = ["scripts", "evals", "__tests__"].map((d) => join(opts.plugin, d));
       cpSync(opts.plugin, mountDir, {
         recursive: true,
-        filter: (src) =>
-          !src.includes("/scripts/") &&
-          !src.endsWith("/scripts") &&
-          !src.includes("/evals/") &&
-          !src.endsWith("/evals") &&
-          !src.includes("/__tests__/") &&
-          !src.endsWith("/__tests__"),
+        filter: (src) => !excludedTopDirs.some((dir) => src === dir || src.startsWith(dir + "/")),
       });
     }
 
@@ -399,6 +457,7 @@ async function executeCaseRun(testCase, runIndex, opts) {
         "--output-format",
         "stream-json",
         "--dangerously-skip-permissions",
+        "--sandbox",
       ],
       { cwd: workspace, timeoutMs: opts.timeoutMs },
     );

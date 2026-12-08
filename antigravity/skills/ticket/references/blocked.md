@@ -10,7 +10,7 @@ A ruling the ticket leaves open is settled from a source, in this order:
 
 A ruling on whether to refuse, validate or warn about a capability is settled as allowed: a capability the code exposes stays allowed unless it is a provable code bug or the user said to fix it.
 
-Take the answer a source states, and record `Inferred: <ruling> - <source>` in the PR's Assumptions and in your return. When sources leave several answers and a command measures which is better, run step 12's trial and take the winner, recorded the same way.
+Take the answer a source states, and record `Inferred: <ruling> - <source>` in the PR's Assumptions and in your return. When sources leave several answers and a command measures which is better, run a quick comparison command and take the winner, recorded the same way.
 
 When no source and no trial settles it, take the simpler shape and defer the rest per Amend or defer.
 
