@@ -1,0 +1,10 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "outputty",
+  "version": "0.218.0",
+  "description": "Outputty workflow rules, reply style, and skills adapted as a baseline Antigravity plugin for Gemini 4 Neon evaluation.",
+  "author": {
+    "name": "Ringolds Leščinskis",
+    "url": "https://www.lescinskis.com"
+  }
+}
