@@ -44,6 +44,8 @@ Each lane but the last is a session. The last is the PR on GitHub, which holds t
 
 ## Install
 
+### Claude Code
+
 ```bash
 claude plugin marketplace add outputty/claude-plugin
 claude plugin install outputty@outputty
@@ -56,9 +58,33 @@ Then inside the repo, once: `/outputty:init`.
 - It ends by adding the repo's check commands to the allowlist, creating the tracker's labels and writing the board ids into `CLAUDE.md`.
 - Re-running it prints, per file, `unchanged` or `kept, differs from <template>`.
 
-Requirements: Claude Code 2.1.247 or later, Herdr on `PATH`, `gh` 2.96 or later with a GitHub Project that has a Status field, and Fable access for the advisor. A ticket labelled `stack` also needs `gh extension install github/gh-stack`.
+### Antigravity
+
+Clone this repository and install the `antigravity/` plugin directory with the Antigravity CLI:
+
+```bash
+git clone https://github.com/outputty/claude-plugin.git
+agy plugin install ./claude-plugin/antigravity
+agy plugin list
+```
+
+To share or pin the plugin per repo instead of installing globally, copy `antigravity/` into `.agents/plugins/outputty/` or point `~/.gemini/config/plugins.json` (or `.agents/plugins.json`) at the parent directory containing the plugin.
+
+Then inside the repo, once: run the `init` skill (e.g., ask Antigravity to follow `init`).
+
+- It copies the user-owned rule and skill templates into `~/.gemini/config/` (global) or `.agents/` (project) and adds repo templates without overwriting existing copies.
+- It reads the repo, drafts `AGENTS.md` / `CLAUDE.md` with you, and writes it only on your yes.
+- Re-running it reports template diffs as offers and leaves your edits untouched.
+
+### Requirements
+
+- **Claude Code**: Claude Code 2.1.247 or later and Fable access for the advisor.
+- **Antigravity**: Antigravity CLI (`agy`) on `PATH`.
+- **Both**: Herdr on `PATH` and `gh` 2.96 or later with a GitHub Project that has a Status field. A ticket labelled `stack` also needs `gh extension install github/gh-stack`.
 
 ## Update
+
+### Claude Code
 
 ```bash
 claude plugin marketplace update outputty
@@ -66,6 +92,15 @@ claude plugin update outputty@outputty
 ```
 
 Then run `/reload-plugins` or start a new session, since a session pins the plugin files when it loads.
+
+### Antigravity
+
+```bash
+git -C ./claude-plugin pull
+agy plugin install ./claude-plugin/antigravity
+```
+
+Start a new `agy` session so it reloads the updated plugin files, then re-run the `init` skill to review any template offers.
 
 ## The sessions
 
