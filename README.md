@@ -1,10 +1,12 @@
 # outputty
 
-A Claude Code plugin for developing projects with [Herdr](https://herdr.dev), the terminal workspace manager for coding agents.
+A multi-harness plugin container for developing projects with [Herdr](https://herdr.dev), the terminal workspace manager for coding agents.
 
+- **Harnesses:** `claude/` holds the Claude Code plugin (`.claude-plugin/marketplace.json` points to `./claude`) and `antigravity/` holds the Antigravity plugin (`plugin.json`, `rules/`, `skills/`).
+- **Herdr is harness-agnostic:** `herdr` starts and connects sessions across supported harnesses (`--kind claude`, `--kind agy`, etc.), so sessions in any harness can spin up tabs and message each other with `herdr agent prompt`.
 - I decide what to build, and I review what was built.
 - Everything in between runs on rules, one session per tab.
-- Without Herdr the same flow works by hand: one `claude --worktree` per session.
+- Without Herdr the same flow works by hand: one isolated worktree per session.
 
 ## The flow
 
@@ -156,10 +158,10 @@ A merge that deploys always waits for me.
 
 ## What ships, what it copies
 
-The plugin ships its skills, a SessionStart hook and a forced output style. An upgrade reaches every session.
+Skills and rules are shipped as **templates**, not strict locked prescriptions: `init` copies them into your user or project config so they can evolve and adapt to each project over time. Every harness keeps both `herdr` (session spawning and cross-session messaging) and `init` (template copying and upgrade offers).
 
-- **Plugin skills**, typed `/outputty:<name>`: `init`, `herdr` (opens each tab), `dream` (turns friction in past transcripts into measured, committed edits), `eval` (measures a change to the style, hook, rules or a skill).
-- **User skills**, copied by `init` to `~/.claude/skills/outputty-<name>/` and typed `/<name>`: `plan`, `prototype`, `research`, `build`, `review`, `audit`, `tracker`, `documentation`, `typescript-node`, `ts-pattern`, `tsup`. The copy is mine, and an upgrade never overwrites it.
+- **Plugin skills**, typed `/outputty:<name>` in Claude Code (and bundled under `antigravity/skills/` for Antigravity): `init`, `herdr` (opens each tab and wires cross-session messaging), `dream` (turns friction in past transcripts into measured, committed edits), `eval` (measures a change to the style, hook, rules or a skill).
+- **User skills**, copied by `init` as ever-evolving templates to `~/.claude/skills/outputty-<name>/` (or `~/.gemini/config/` / `.agents/` for Antigravity): `plan`, `prototype`, `research`, `build`, `review`, `audit`, `tracker`, `documentation` (plus Claude-specific domain skills `typescript-node`, `ts-pattern`, `tsup`, omitted from `antigravity/` where Gemini 4 Neon already passes them without guidance). The copy is mine, and an upgrade never overwrites it.
 - **Rules**: `~/.claude/rules/outputty-code.md` for any language, and `outputty-typescript.md` for `.ts` files.
 - **Repo level**: `CLAUDE.md` drafted at init, `.github/` ticket and PR templates, `.claude/settings.json`, and `.githooks/pre-commit`, which refuses a commit whose staged files fail the repo's formatter or linter, add a stray copy of a file, or change a snapshot without its test; `git commit --no-verify` is denied.
 
@@ -168,7 +170,7 @@ After an upgrade, `init` prints what a template changed as offers and writes not
 `/outputty:dream` starts from `friction.ts`, which prints one JSON line per flagged window:
 
 ```bash
-bun skills/dream/scripts/friction.ts __tests__/fixtures/friction/reread.jsonl
+bun claude/skills/dream/scripts/friction.ts claude/__tests__/fixtures/friction/reread.jsonl
 ```
 
 ```text
