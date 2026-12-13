@@ -15,7 +15,7 @@ Copies outputty's rules, workflow skill templates, and repo scaffolds into your 
 - [ ] 4. Ensure `plans/.gitkeep` exists and `plans/` + `.agents/worktrees/` are ignored as appropriate.
 - [ ] 5. Read the repo (docs, entry points, tests, lint/typecheck commands, git history, existing `AGENTS.md`/`CLAUDE.md`) and draft the repo's `AGENTS.md` (or `CLAUDE.md`) with **Where things live**, **Language**, and **This repo**; write only on the user's yes.
 - [ ] 6. If the repo has no root `principles.md`, draft it from issues, PRs, and docs and write only on the user's yes.
-- [ ] 7. Create tracker labels (`ready`, `priority:high`, `priority:low`, `needs-planning`, `spike`, `stack`, `parked`) and record the GitHub Project board IDs under **This repo**.
+- [ ] 7. Create tracker labels (`ready`, `priority:high`, `priority:low`, `needs-planning`, `spike`, `stack`, `parked`); a `feature:<slug>` label is created with a feature's first ticket. Set up no project board.
 - [ ] 8. Run every command cited in the drafted repo guide before opening the `chore/outputty-init` PR.
 
 ## Do

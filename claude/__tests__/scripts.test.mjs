@@ -271,7 +271,7 @@ describe("the build scripts read state and do only what is missing", () => {
   });
 });
 
-describe("the tracker scripts order tickets, refuse a blank send-back and read the board", () => {
+describe("the tracker scripts order tickets, refuse a blank send-back and label each ticket with its feature", () => {
   const ticket = (number, extra) => ({
     number,
     title: "t" + number,
@@ -316,27 +316,31 @@ describe("the tracker scripts order tickets, refuse a blank send-back and read t
     assert.equal(body.baseOf("no base"), "main");
   });
 
-  test("the board is read from this repo's one-line Board entry and from a bullet-per-id layout", async () => {
-    const board = await load(join(TRACKER, "lib/board.mjs"));
-    const parsed = board.parseBoard(readFileSync(join(REPO_ROOT, "CLAUDE.md"), "utf8"));
-    assert.equal(parsed.org, "outputty");
-    assert.equal(parsed.number, "4");
-    assert.equal(board.optionFor(parsed, "in progress"), "47fc9ee4");
-    assert.throws(() => board.optionFor(parsed, "done"), /closing the ticket/);
-    // Another repo lists the same ids as one bullet each.
-    const bullets = [
-      "- Owner / repo: `outputty/laygo` (org `outputty`).",
-      "- Board: project number `3` (`https://github.com/orgs/outputty/projects/3`), project id `PVT_kwDOB5XC3c4BgwWB`.",
-      "- Status field id: `PVTSSF_lADOB5XC3c4BgwWBzhfur8I`.",
-      "- Status option ids: Todo `f75ad846`, In Progress `47fc9ee4`, Done `98236657`.",
-    ].join("\n");
-    const other = board.parseBoard(bullets);
-    assert.deepEqual(
-      [other.org, other.number, other.projectId, other.fieldId],
-      ["outputty", "3", "PVT_kwDOB5XC3c4BgwWB", "PVTSSF_lADOB5XC3c4BgwWBzhfur8I"],
-    );
-    assert.equal(board.optionFor(other, "todo"), "f75ad846");
-    assert.throws(() => board.parseBoard("no board here"), /does not give the board/);
+  test("show me tickets lists the features with a buildable ticket now, the most buildable first", async () => {
+    const order = await load(join(TRACKER, "lib/order.mjs"));
+    const tickets = [
+      ticket(1, { labels: ["ready", "feature:kernel"] }),
+      ticket(2, { labels: ["ready", "feature:kernel"], openBlockers: [1] }),
+      ticket(3, { labels: ["ready", "feature:cli"] }),
+      ticket(4, { labels: ["ready", "feature:cli"] }),
+      ticket(5, { labels: ["needs-planning", "feature:docs"] }),
+      ticket(6, { labels: ["ready"] }),
+    ];
+    const { features, waiting } = order.unblockedFeatures(tickets);
+    assert.deepEqual(order.renderFeatures(features).split("\n\n"), [
+      "1. feature/cli   2 buildable of 2 open",
+      "2. feature/kernel   1 buildable of 2 open · 1 blocked",
+      "3. no feature label   1 buildable of 1 open",
+    ]);
+    // feature/docs has nothing buildable now, so it is only counted.
+    assert.equal(waiting, 1);
+  });
+
+  test("a ticket is labelled with the feature it targets, and a tag without one is refused", async () => {
+    const ticket = await load(join(TRACKER, "lib/ticket.mjs"));
+    assert.equal(ticket.featureLabel("feature/consistency-pass"), "feature:consistency-pass");
+    assert.throws(() => ticket.featureLabel("feature/"), /needs the feature it targets/);
+    assert.throws(() => node(join(TRACKER, "tickets.mjs"), ["tag", "12"]), /tag <n> --feature <branch>/);
   });
 });
 

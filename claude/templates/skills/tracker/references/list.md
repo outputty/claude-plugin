@@ -1,4 +1,14 @@
-# The ticket list
+# The feature list and the ticket list
+
+`tickets.mjs features` prints one line per feature with a buildable ticket now and a blank line, the most buildable first, in this shape.
+
+```text
+1. feature/<slug>                   3 buildable of 7 open · 2 blocked · 1 needs-planning
+
+2. no feature label                 1 buildable of 1 open
+```
+
+It ends with the count of features with no buildable ticket. A feature's tickets print as follows.
 
 The list prints one line per ticket and a blank line, in this shape.
 
