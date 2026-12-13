@@ -7,14 +7,14 @@ A Claude Code plugin: a SessionStart hook prints its standing lines into every s
 Each doc holds current state only; the commit history and closed issues hold history.
 
 - Everything a user or contributor reads - the flow, the sessions, the install, the safety bounds and the permission payload: `README.md`, the one doc, with one diagram.
-- What is open: the tickets on the board, per the `tracker` skill.
+- What is open: the open tickets, each labelled `feature:<slug>`, per the `tracker` skill.
 - Research documents: `docs/research/<slug>.md`.
 - Behaviour: `__tests__/`. Rules a tool can hold: the scripts in `package.json`.
 - Scratch: `tmp/` at the repo root, gitignored.
 
 ## Language
 
-- **Planning session** - an attended session that runs `/plan` and ends with one ticket on the board, or resumes a ticket labelled `needs-planning`. Any number run in parallel. (replaces: SPEC, PLAN, grill, the planning stage, breakdown)
+- **Planning session** - an attended session that runs `/plan` and ends with one ticket filed, or resumes a ticket labelled `needs-planning`. Any number run in parallel. (replaces: SPEC, PLAN, grill, the planning stage, breakdown)
 - **Build session** - a session on its own worktree, started from the user's pick at medium effort, that, under a `/goal`, picks each buildable ticket, starts a ticket agent for it, merges, closes and reconciles the session's tickets, and leaves the code to its ticket agents. (replaces: dispatcher, build agent)
 - **Coordinator** - the build session when it picks each ticket with `pick.mjs`, starts a ticket agent, merges, closes, keeps the ledger and answers the user's questions about the ticket being built; the ticket agents write the code. (replaces: builder doing the work itself)
 - **Ticket agent** - the `outputty:ticket` subagent that builds one ticket, or one layer of a `stack` ticket, and returns a summary that stands alone. (no prior term)

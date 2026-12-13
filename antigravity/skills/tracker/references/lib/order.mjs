@@ -62,3 +62,39 @@ export function goalLines(numbers) {
     "/goal every buildable ticket is built by following /build: each PR is open and ready for review, or merged when the merge rule allows; the goal ends when no open ticket is buildable";
   return { one: first ? one : "", loop };
 }
+
+const FEATURE = "feature:";
+
+/** The feature a ticket targets, from its `feature:<slug>` label, or null for a ticket with none. */
+function featureOf(ticket) {
+  const label = ticket.labels.find((name) => name.startsWith(FEATURE));
+  return label ? label.slice(FEATURE.length) : null;
+}
+
+/** The features with a buildable ticket now, the most buildable first, and how many features have none. */
+export function unblockedFeatures(tickets) {
+  const groups = [...Map.groupBy(tickets, featureOf)].map(([feature, group]) => ({
+    feature,
+    buildable: group.filter(isBuildable).map((ticket) => ticket.number),
+    blocked: group.filter((ticket) => ticket.openBlockers.length > 0).length,
+    planning: group.filter((ticket) => hasLabel(ticket, "needs-planning")).length,
+    open: group.length,
+  }));
+  const shown = groups
+    .filter((group) => group.buildable.length > 0)
+    .sort((a, b) => b.buildable.length - a.buildable.length || String(a.feature).localeCompare(String(b.feature)));
+  return { features: shown, waiting: groups.length - shown.length };
+}
+
+/** One line per feature, numbered, with a blank line between, in the shape of references/list.md. */
+export function renderFeatures(features) {
+  return features
+    .map((group, index) => {
+      const name = group.feature === null ? "no feature label" : "feature/" + group.feature;
+      const counts = [group.buildable.length + " buildable of " + group.open + " open"];
+      if (group.blocked) counts.push(group.blocked + " blocked");
+      if (group.planning) counts.push(group.planning + " needs-planning");
+      return index + 1 + ". " + name + "   " + counts.join(" · ");
+    })
+    .join("\n\n");
+}

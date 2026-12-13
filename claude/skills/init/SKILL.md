@@ -30,7 +30,7 @@ Copy this checklist into your first reply and into `init.md`, and tick each item
 - [ ] 16. With no `principles.md`, draft it from the repo: dispatch one `Explore` agent per source (issues, merged PRs, rule files, docs), each returning `file:line` findings, and write the desired future state as one governing opening sentence per section with its bullets, in no fixed format, each line a short prescription in which every word counts, the prohibitions left to the code, and each term it uses added to the **Language** section of `CLAUDE.md`; ask the user only about what the sources leave open, show the draft with its sources and write the file only on the user's yes. It is a plain root file, read on demand.
 - [ ] 17. Add the repo's test, lint and typecheck commands to `permissions.allow`.
 - [ ] 18. Create the tracker's labels: `gh label create <name> --color <hex> --force` for `ready` 0e8a16, `priority:high` b60205, `priority:low` c2e0c6, `needs-planning` d93f0b, `spike` fbca04, `stack` 5319e7 and `parked` d4c5f9.
-- [ ] 19. Read the board ids with the `tracker` skill's **Board** commands and write them under **This repo** in `CLAUDE.md`.
+- [ ] 19. Write the repo's owner and its tracker labels under **This repo** in `CLAUDE.md`; set up no project board.
 - [ ] 20. Run every documented command and snippet that the draft cites.
 - [ ] 21. A failing one goes back to step 13 with its error; open the PR only when each one passes.
 - [ ] 22. Commit on `chore/outputty-init` and open a PR. List every part the user did not settle under the PR's **Next**.
@@ -42,7 +42,7 @@ Run `/outputty:init` again after an upgrade. Each copied file reports `unchanged
 ## Do
 
 - In a monorepo, put the scaffold and the drafted `CLAUDE.md` at the monorepo root (`git rev-parse --show-toplevel`), once, wherever init is run from; a package gets a `CLAUDE.md` only for what is its own.
-- Write the board ids under **This repo** in `CLAUDE.md`.
+- Write the tracker ids under **This repo** in `CLAUDE.md`.
 - Remove from `~/.claude/CLAUDE.md`, by meaning, every line `hooks/context.md` or `~/.claude/rules/outputty-code.md` says, and the lines that moved into skills: gate a feature at construction (build), create every worktree from the latest `main` (herdr), enforce a structural rule in the linter's config before prose (dream).
 - Keep the user's own Tools line, and every other line of the user's own.
 - Remove a line that moved into the code rules only after step 2 has copied `~/.claude/rules/outputty-code.md` and the user has taken or left its diff; hold that removal until then.
@@ -55,5 +55,5 @@ Run `/outputty:init` again after an upgrade. Each copied file reports `unchanged
 
 - **Standing lines** - the lines the plugin's SessionStart hook prints into every session.
 - **Scaffold** - the files init copies into the user level and the repo.
-- **Tracker ids** - the project number, project id, Status field id and option ids of the board.
+- **Tracker ids** - the repo's owner and name, and its labels, `feature:<slug>` among them.
 - **Drift** - a copied file that differs from its template after an upgrade.

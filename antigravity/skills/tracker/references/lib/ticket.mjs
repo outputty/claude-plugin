@@ -33,3 +33,11 @@ export function planPrompt(ticket, why, what) {
     ". Stay in auto mode: no plan mode, no ExitPlanMode."
   );
 }
+
+/** The label that ties a ticket to the feature it targets, so a build or a person filters by it: `feature/<slug>` labels it `feature:<slug>`. */
+export function featureLabel(branch) {
+  const slug = (branch ?? "").replace(/^feature\//, "");
+  // A ticket with no feature would show in no feature's list, and no build would take it.
+  if (!slug) throw new Error("a ticket needs the feature it targets, as --feature feature/<slug>");
+  return "feature:" + slug;
+}

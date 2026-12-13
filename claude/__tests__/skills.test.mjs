@@ -243,7 +243,7 @@ describe("no prescribed layout", () => {
     assert.equal(settings.advisorModel, "claude-fable-5-2");
   });
 
-  test("init writes the board ids under This repo, the heading the tracker skill reads", () => {
+  test("init writes the tracker ids under This repo, the heading the tracker skill reads", () => {
     const init = readFileSync(join(ROOT, "skills/init/SKILL.md"), "utf8");
     assert.match(init, /under \*\*This repo\*\* in `CLAUDE\.md`/);
     assert.doesNotMatch(init, /under \*\*Tracker\*\*/);

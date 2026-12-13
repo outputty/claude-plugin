@@ -19,7 +19,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 - [ ] 5. Send the ticket back, per the same file, only when it has no **How to validate**, or when step 7 says so.
 - [ ] 6. Run `drift.mjs <n>`, which lists each path the ticket names as changed, unchanged or gone since its **Drafted against** commit.
 - [ ] 7. A premise that fails on behaviour or shape sends the ticket back, per step 5; a moved count leaves the ticket as it is.
-- [ ] 8. Claim the ticket with `tickets.mjs claim <n>` and move it with `board.mjs move <n> "in progress"`.
+- [ ] 8. Claim the ticket with `tickets.mjs claim <n>`.
 - [ ] 9. Read the docs and rules the project's `CLAUDE.md` names for what the ticket touches. Find the **Sibling** and the seam, and read them. Build the smallest change that meets the criteria: reuse what the Sibling shows, else the standard library, else an installed dependency, else minimal new code. Add no abstraction, option or "for later" code nobody asked for.
 - [ ] 10. Work through the Implementation criteria in order, one commit per criterion with its test, docs last. Only a `stack` ticket splits into layers, one PR each, each leaving the program working.
 - [ ] 11. Follow the ticket's **Gating** line: with a flag, gate where the code is constructed; with `none`, build without one.
@@ -38,7 +38,7 @@ Copy this checklist into your first reply and tick each item as it lands:
 ## Do
 
 - When a milestone lands (`started`, `layer pushed`, `docs`, `criteria`, `ready`), record it with `feed.mjs add <n> <event> "<one line>"`.
-- Run `layer.mjs`, `checks.mjs`, `drift.mjs`, `cleanup.mjs` and `feed.mjs` as `node ~/.claude/skills/outputty-build/scripts/<script>`; the ticket and board commands are the `tracker` skill's scripts.
+- Run `layer.mjs`, `checks.mjs`, `drift.mjs`, `cleanup.mjs` and `feed.mjs` as `node ~/.claude/skills/outputty-build/scripts/<script>`; the ticket commands are the `tracker` skill's scripts.
 - Write code per `~/.claude/rules/outputty-code.md` and the rule file of the code's language; bring the code the ticket touches to them and defer code beyond that.
 - Run a classification task, such as the merge classifier of step 21, on Haiku, or on Sonnet for a named exception.
 - Commit one action at a time, about 400 lines of code at most.
